@@ -98,6 +98,102 @@
             ]
           }
         ]
+      },
+      {
+        "language": "zh-Hant",
+        "tabs": [
+          {
+            "tab": "開始使用",
+            "groups": [
+              {
+                "group": "總覽",
+                "pages": [
+                  "zh-TW/index"
+                ]
+              },
+              {
+                "group": "入門步驟",
+                "pages": [
+                  "zh-TW/start/install",
+                  "zh-TW/start/sign-in",
+                  "zh-TW/start/first-project"
+                ]
+              },
+              {
+                "group": "維護",
+                "pages": [
+                  "zh-TW/start/updating"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "概念",
+            "groups": [
+              {
+                "group": "團隊",
+                "pages": [
+                  "zh-TW/concepts/agents",
+                  "zh-TW/concepts/brains"
+                ]
+              },
+              {
+                "group": "工作",
+                "pages": [
+                  "zh-TW/concepts/flows",
+                  "zh-TW/concepts/pstack",
+                  "zh-TW/concepts/needs-you"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "代理 CLI",
+            "groups": [
+              {
+                "group": "支援的 CLI",
+                "pages": [
+                  "zh-TW/clis/claude-code",
+                  "zh-TW/clis/codex",
+                  "zh-TW/clis/antigravity",
+                  "zh-TW/clis/hermes",
+                  "zh-TW/clis/pi"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "說明",
+            "groups": [
+              {
+                "group": "問題解答",
+                "pages": [
+                  "zh-TW/help/faq",
+                  "zh-TW/help/troubleshooting"
+                ]
+              },
+              {
+                "group": "隱私與意見回饋",
+                "pages": [
+                  "zh-TW/help/privacy-and-license",
+                  "zh-TW/help/feedback"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "版本",
+            "groups": [
+              {
+                "group": "版本說明",
+                "pages": [
+                  "zh-TW/releases/v0.1.19",
+                  "zh-TW/releases/v0.1.18"
+                ]
+              }
+            ]
+          }
+        ]
       }
     ]
   }
