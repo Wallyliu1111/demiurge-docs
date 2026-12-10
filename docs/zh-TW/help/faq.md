@@ -5,15 +5,15 @@ read_when:
   - 你在安裝 Demiurge 之前或之後，有個簡單的問題
 x-i18n:
   source_path: help/faq.md
-  source_component_anchors: [["accordionOpen","is-demiurge-free"],["accordionOpen","is-the-google-sign-in-a-model-account"],["accordionOpen","which-agent-clis-does-demiurge-work-with"],["accordionOpen","does-demiurge-see-my-code-prompts-or-api-keys"],["accordionOpen","which-macs-does-demiurge-run-on"],["accordionOpen","can-i-use-demiurge-in-english"],["accordionOpen","what-happens-to-my-agents-when-i-quit-demiurge"],["accordionOpen","does-demiurge-need-the-internet"],["accordionOpen","can-an-execution-agent-delete-files-outside-its-project"],["accordionOpen","is-demiurge-open-source"],["accordionOpen","is-demiurge-affiliated-with-anthropic-openai-or-google"]]
-  source_hash: 2ba0a97b7ab6c72db1973eef20f0b03eaf059352cd03dcdaf580e3fcaee1f717
+  source_component_anchors: [["accordionOpen","is-demiurge-free"],["accordionOpen","is-the-google-sign-in-for-the-demiurge-license-a-model-account"],["accordionOpen","which-agent-clis-does-demiurge-work-with"],["accordionOpen","does-demiurge-see-my-code-prompts-or-api-keys"],["accordionOpen","which-macs-does-demiurge-run-on"],["accordionOpen","can-i-use-demiurge-in-english"],["accordionOpen","what-happens-to-my-agents-when-i-quit-demiurge"],["accordionOpen","does-demiurge-need-the-internet"],["accordionOpen","can-an-execution-agent-delete-files-outside-its-project"],["accordionOpen","is-demiurge-open-source"],["accordionOpen","is-demiurge-affiliated-with-anthropic-openai-or-google"]]
+  source_hash: be69d5e647444db26ff915509d820175c32c4b0ad0adbfc5a7be2922bc98c3db
 ---
 
 <AccordionGroup>
   <Accordion title="Demiurge 免費嗎？">
     Demiurge 在 early access 期間免費。之後的價格可能改變。模型費用由你在各家服務商的方案支付。
   </Accordion>
-  <Accordion title="Google 登入是模型帳號嗎？">
+  <Accordion title="Demiurge 授權的 Google 登入是模型帳號嗎？">
     不是。用 Google 登入只會啟用你的 Demiurge 授權，不做別的事。每個代理 CLI 還是照舊用你自己的帳號登入，模型費用由你自己的訂閱支付。見[隱私與授權](/zh-TW/help/privacy-and-license)。
   </Accordion>
   <Accordion title="Demiurge 支援哪些代理 CLI？">

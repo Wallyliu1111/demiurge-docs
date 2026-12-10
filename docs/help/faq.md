@@ -9,7 +9,7 @@ read_when:
   <Accordion title="Is Demiurge free?">
     Demiurge is free during early access. Pricing may change later. Model usage is billed by your own plan with each provider.
   </Accordion>
-  <Accordion title="Is the Google sign-in a model account?">
+  <Accordion title="Is the Google sign-in for the Demiurge license a model account?">
     No. Signing in with Google activates your Demiurge license and nothing else. You still sign in to each agent CLI with your own account, and your own subscriptions pay for model use. See [Privacy and license](/help/privacy-and-license).
   </Accordion>
   <Accordion title="Which agent CLIs does Demiurge work with?">
