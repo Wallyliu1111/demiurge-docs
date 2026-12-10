@@ -54,7 +54,7 @@ const pages = [];
     else if (entry.name === "index.html") pages.push(path.relative(site, full));
   }
 })(site);
-const bannedHtml = [/googletagmanager|gtag\(|data-analytics/i, /consent/i, /ask[- ]?ai/i];
+const bannedHtml = [/googletagmanager|gtag\(|data-analytics/i, /cookie[- ]?consent|consent[- ]banner/i, /ask[- ]?ai/i];
 for (const rel of pages) {
   const html = read(rel);
   if (!/<title>[^<]+<\/title>/i.test(html)) fail(`${rel}: missing title`);
@@ -75,7 +75,7 @@ for (const rel of pages) {
   }
   const external = new Set(hrefs(html, (node) => /^https?:/.test(node.attribs.href ?? "")).map((href) => new URL(href).hostname));
   for (const host of external) {
-    if (!["taiwansi.org", "github.com", "discord.gg", "docs.taiwansi.org", "chatgpt.com", "claude.ai"].includes(host)) fail(`${rel}: unexpected external host ${host}`);
+    if (!["taiwansi.org", "github.com", "discord.gg", "docs.taiwansi.org", "chatgpt.com", "claude.ai", "antigravity.google", "docs.anthropic.com"].includes(host)) fail(`${rel}: unexpected external host ${host}`);
   }
 
   // Internal links in the article body resolve to a built file. The sidebar quick links

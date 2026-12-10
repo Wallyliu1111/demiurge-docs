@@ -667,7 +667,7 @@ function pager(prev, next) {
 }
 
 function pageFeedback(page) {
-  const editUrl = editSourceUrlForPage(page);
+  const editUrl = editSourceUrlForPage({ ...page, rel: page.dir ? `${page.dir}/${page.rel}` : page.rel });
   const editLink = editUrl ? `<a href="${escapeAttr(editUrl)}">Edit source</a>` : "";
   const pagePath = pageRoute(page);
   const canonicalUrl = `${docsOrigin()}${pagePath}`;

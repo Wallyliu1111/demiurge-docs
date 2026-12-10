@@ -1,7 +1,6 @@
 {
   "name": "Demiurge",
-  "description": "Demiurge documentation.",
-  "redirects": [],
+  "description": "Demiurge is a Mac app that turns the coding-agent CLIs on your Mac into one team: a Main Agent, Project Agents and Execution Agents on Claude Code, Codex, Antigravity, Hermes and pi.",
   "navigation": {
     "languages": [
       {
@@ -9,7 +8,94 @@
         "tabs": [
           {
             "tab": "Get started",
-            "groups": [{ "group": "Overview", "pages": ["index"] }]
+            "groups": [
+              {
+                "group": "Overview",
+                "pages": [
+                  "index"
+                ]
+              },
+              {
+                "group": "First steps",
+                "pages": [
+                  "start/install",
+                  "start/sign-in",
+                  "start/first-project"
+                ]
+              },
+              {
+                "group": "Maintenance",
+                "pages": [
+                  "start/updating"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Concepts",
+            "groups": [
+              {
+                "group": "The team",
+                "pages": [
+                  "concepts/agents",
+                  "concepts/brains"
+                ]
+              },
+              {
+                "group": "The work",
+                "pages": [
+                  "concepts/flows",
+                  "concepts/pstack",
+                  "concepts/needs-you"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Agent CLIs",
+            "groups": [
+              {
+                "group": "Supported CLIs",
+                "pages": [
+                  "clis/claude-code",
+                  "clis/codex",
+                  "clis/antigravity",
+                  "clis/hermes",
+                  "clis/pi"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Help",
+            "groups": [
+              {
+                "group": "Answers",
+                "pages": [
+                  "help/faq",
+                  "help/troubleshooting"
+                ]
+              },
+              {
+                "group": "Privacy and feedback",
+                "pages": [
+                  "help/privacy-and-license",
+                  "help/feedback"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Releases",
+            "groups": [
+              {
+                "group": "Release notes",
+                "pages": [
+                  "releases/v0.1.19",
+                  "releases/v0.1.18"
+                ]
+              }
+            ]
           }
         ]
       }
