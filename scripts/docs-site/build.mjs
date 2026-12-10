@@ -285,7 +285,7 @@ function writePage(page) {
   const activeTab = activeTabTitle(nav, page.slug);
   const prev = activeIndex > 0 ? flat[activeIndex - 1] : null;
   const next = activeIndex >= 0 && activeIndex < flat.length - 1 ? flat[activeIndex + 1] : null;
-  const options = { sourceFile: page.file, root: sourceRoot, pageRoute: pageRoute(page) };
+  const options = { sourceFile: page.file, root: sourceRoot, pageRoute: pageRoute(page), locale: page.locale };
   const article = renderCache ? renderCache.render(page.raw, options) : renderArticle(page.raw, options);
   const composed = page.slug === "index" ? homeLayoutHtml(article, icon, announcement ? { ...announcement, href: pageRoute(announcedReleasePage) } : null, page.locale) : article;
   const html = rewriteInternalUrls(composed, page.locale);
@@ -365,6 +365,7 @@ ${pager(prev, next, page.locale)}
 ${communityInvite(page.locale)}
 ${siteFooter(page.locale)}
 ${searchModal(page.locale)}
+<script type="application/json" id="docs-ui-strings">${uiStringsJson(page.locale)}</script>
 <script type="module" src="${assetUrl("/assets/docs-site.js")}"></script>
 </body>
 </html>`;
@@ -407,7 +408,7 @@ function siteFooter(locale) {
 <section class="site-footer-brand" aria-label="Demiurge">
 <a class="site-footer-logo" href="${websiteUrl}">Demiurge</a>
 <p class="site-footer-note">${escapeHtml(homeStringsForLocale(locale).tagline[0])}</p>
-<nav class="site-footer-socials" aria-label="Community">${socials.map(([label, href, iconName]) => `<a href="${escapeAttr(href)}" aria-label="${escapeAttr(label)}" title="${escapeAttr(label)}" target="_blank" rel="noopener${iconName === "discord" ? " nofollow" : ""}">${icon(iconName)}</a>`).join("")}</nav>
+<nav class="site-footer-socials" aria-label="${escapeAttr(strings.communityTitle)}">${socials.map(([label, href, iconName]) => `<a href="${escapeAttr(href)}" aria-label="${escapeAttr(label)}" title="${escapeAttr(label)}" target="_blank" rel="noopener${iconName === "discord" ? " nofollow" : ""}">${icon(iconName)}</a>`).join("")}</nav>
 </section>
 ${groups.map(([title, links]) => `<nav class="site-footer-links" aria-label="${escapeAttr(title)}"><h2>${escapeHtml(title)}</h2>${links.map(([label, href, target]) => `<a href="${escapeAttr(href)}"${target ? previewLinkAttrs(target, label) : ""}>${escapeHtml(label)}</a>`).join("")}</nav>`).join("")}
 </div>
@@ -426,7 +427,7 @@ ${rewriteInternalUrls(docsQuickNav(page.slug, icon, page.locale), page.locale)}
     return `<details class="docs-section${current ? " current" : ""}" name="docs-sections" data-docs-section="${escapeAttr(tab.title)}"><summary${current ? ' aria-current="true"' : ""}><span>${escapeHtml(tab.title)}</span>${releaseVersionHtml(release, page.locale)}${icon("chevron-down")}</summary><div class="docs-section-pages">${tab.groups.map((group) => navGroupHtml(page, group)).join("")}</div></details>`;
   }).join("")}</nav>
 <div class="sidebar-tools">
-<nav class="sidebar-socials" aria-label="Community links">${socialIconLinks()}</nav>
+<nav class="sidebar-socials" aria-label="${escapeAttr(chromeStringsForLocale(page.locale).communityLinksLabel)}">${socialIconLinks()}</nav>
 <button class="theme-toggle" type="button" data-theme-toggle aria-label="${escapeAttr(copy.controls[1])}"><span class="theme-toggle-icon theme-toggle-icon-dark">${icon("moon")}</span><span class="theme-toggle-icon theme-toggle-icon-light">${icon("sun")}</span></button>
 </div>
 </aside>`;
@@ -515,7 +516,7 @@ function breadcrumbs(page, nav) {
     { className: "breadcrumb-page", html: `<span aria-current="page">${escapeHtml(page.title)}</span>` },
   ].filter(Boolean);
   return parts.length > 1
-    ? `<nav class="breadcrumbs" aria-label="Breadcrumb">${parts.map((part, index) => `<span class="breadcrumb-part ${part.className}">${index ? '<span class="breadcrumb-separator" aria-hidden="true">/</span>' : ""}${part.html}</span>`).join("")}</nav>`
+    ? `<nav class="breadcrumbs" aria-label="${escapeAttr(chromeStringsForLocale(page.locale).breadcrumbLabel)}">${parts.map((part, index) => `<span class="breadcrumb-part ${part.className}">${index ? '<span class="breadcrumb-separator" aria-hidden="true">/</span>' : ""}${part.html}</span>`).join("")}</nav>`
     : "";
 }
 
@@ -684,6 +685,11 @@ function raiseIssueUrl(page) {
   const title = encodeURIComponent("Issue on docs");
   const body = encodeURIComponent(`Path: ${pageRoute(page)}`);
   return `https://github.com/${feedbackIssueRepository}/issues/new?title=${title}&body=${body}`;
+}
+
+function uiStringsJson(locale) {
+  // "<" is escaped so the blob can never close its own script element.
+  return JSON.stringify(chromeStringsForLocale(locale).runtime).replace(/</g, "\\u003c");
 }
 
 function searchModal(locale) {

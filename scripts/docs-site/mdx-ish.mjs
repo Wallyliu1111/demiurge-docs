@@ -1,5 +1,6 @@
 import { componentAliases, sectionComponents } from "./translated-component-anchors.mjs";
 import { createDocsMarkdown, parseDocsDocument, parseFrontmatter, rewriteDocsRelativeLinks, parseAttrs, markerPrefix, inlineMarkerPrefix } from "../../lib/docs-markdown.mjs";
+import { chromeStringsForLocale } from "./chrome-strings.mjs";
 import hljs from "highlight.js/lib/core";
 import bash from "highlight.js/lib/languages/bash";
 import css from "highlight.js/lib/languages/css";
@@ -78,7 +79,7 @@ export function createMarkdownRenderer() {
   md.renderer.rules.heading_close = (tokens, idx, options, env, self) => {
     const headingOpen = tokens[idx - 2];
     const id = headingOpen?.type === "heading_open" ? headingOpen.attrGet("id") : "";
-    const copyAnchor = id ? headingAnchorButton(id) : "";
+    const copyAnchor = id ? headingAnchorButton(id, chromeStringsForLocale(env.locale).copySectionLink) : "";
     return `${copyAnchor}${renderHeadingClose(tokens, idx, options, env, self)}`;
   };
   md.renderer.rules.fence = renderFence;
@@ -89,8 +90,8 @@ function renderToken(tokens, idx, options, _env, self) {
   return self.renderToken(tokens, idx, options);
 }
 
-function headingAnchorButton(id) {
-  return `<button type="button" class="heading-anchor" data-heading-anchor="${escapeAttr(id)}" data-copy-label="Copy link to section" aria-label="Copy link to section">${headingLinkIcon()}${headingCheckIcon()}</button>`;
+function headingAnchorButton(id, label) {
+  return `<button type="button" class="heading-anchor" data-heading-anchor="${escapeAttr(id)}" data-copy-label="${escapeAttr(label)}" aria-label="${escapeAttr(label)}">${headingLinkIcon()}${headingCheckIcon()}</button>`;
 }
 
 function headingLinkIcon() {
@@ -105,7 +106,8 @@ export function copyControlContent(label, showLabel = false) {
   return `${iconSvg("copy", "oc-copy-icon oc-copy-default")}${iconSvg("check", "oc-copy-icon oc-copy-check")}${iconSvg("triangle-alert", "oc-copy-icon oc-copy-error")}<span ${showLabel ? 'class="oc-copy-label" data-copy-feedback' : 'class="oc-visually-hidden"'}>${escapeHtml(label)}</span>`;
 }
 
-function renderFence(tokens, idx) {
+function renderFence(tokens, idx, _options, env) {
+  const copyCode = chromeStringsForLocale(env.locale).copyCode;
   const token = tokens[idx];
   const { lang, label, lines, highlight, focus, wrap, expandable } = parseCodeInfo(token.info);
   if (lang === "mermaid") return mermaidHtml(token.content);
@@ -119,7 +121,7 @@ function renderFence(tokens, idx) {
     expandable ? "is-expandable" : "",
   ].filter(Boolean).join(" ");
   const expandControl = expandable ? `<button type="button" class="oc-code-expand" data-code-expand aria-expanded="false">Show more</button>` : "";
-  return `<figure class="${classes}" data-code-label="${escapeAttr(dataLabel)}"><figcaption><span class="oc-code-label">${escapeHtml(dataLabel)}</span><button type="button" data-code-copy data-copy-control data-copy-label="Copy code" aria-label="Copy code" title="Copy code">${copyControlContent("Copy code")}</button></figcaption><div class="oc-code-viewport"><pre><code${className}>${highlighted}</code></pre></div>${expandControl}</figure>`;
+  return `<figure class="${classes}" data-code-label="${escapeAttr(dataLabel)}"><figcaption><span class="oc-code-label">${escapeHtml(dataLabel)}</span><button type="button" data-code-copy data-copy-control data-copy-label="${escapeAttr(copyCode)}" aria-label="${escapeAttr(copyCode)}" title="${escapeAttr(copyCode)}">${copyControlContent(copyCode)}</button></figcaption><div class="oc-code-viewport"><pre><code${className}>${highlighted}</code></pre></div>${expandControl}</figure>`;
 }
 
 function parseCodeInfo(rawInfo = "") {
@@ -212,15 +214,17 @@ function mermaidHtml(source) {
 export function renderMdxish(markdown, md, options) {
   const doc = parseDocsDocument(markdown, md, options);
   const { tokens, env } = doc;
+  env.locale = options?.locale;
   const aliases = markdown.includes("source_component_anchors:")
     ? componentAliases(parseFrontmatter(markdown).data["x-i18n"]?.source_component_anchors, doc)
     : [];
-  return rewriteDocsRelativeLinks(frameArticleMedia(attachReleasePointToggles(postprocess(md.renderer.render(tokens, md.options, env), aliases))), options);
+  return rewriteDocsRelativeLinks(frameArticleMedia(attachReleasePointToggles(postprocess(md.renderer.render(tokens, md.options, env), aliases, options?.locale))), options);
 }
 
-function postprocess(html, aliases) {
+function postprocess(html, aliases, locale) {
   let componentIndex = 0;
   const state = {
+    locale,
     cta: [],
     ctaCard: [],
     pullQuote: []
@@ -357,7 +361,8 @@ function expandMarker(payload, state = {}) {
   if (kind === "promptOpen") {
     const attrs = parseAttrs(value);
     const title = attrs.title ?? "Prompt";
-    return `<section class="oc-prompt"><header><strong>${escapeHtml(title)}</strong><button type="button" data-prompt-copy data-copy-control data-copy-label="Copy prompt" aria-label="Copy prompt" title="Copy prompt">${copyControlContent("Copy prompt")}</button></header><div class="oc-prompt-content">`;
+    const copyPrompt = chromeStringsForLocale(state.locale).copyPrompt;
+    return `<section class="oc-prompt"><header><strong>${escapeHtml(title)}</strong><button type="button" data-prompt-copy data-copy-control data-copy-label="${escapeAttr(copyPrompt)}" aria-label="${escapeAttr(copyPrompt)}" title="${escapeAttr(copyPrompt)}">${copyControlContent(copyPrompt)}</button></header><div class="oc-prompt-content">`;
   }
   if (kind === "promptClose") return "</div></section>";
   if (kind === "mermaidBlock") return mermaidHtml(value);
