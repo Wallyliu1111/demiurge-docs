@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 import { createDocsMarkdown, markerPrefix, parseDocsDocument, parseFrontmatter } from "../../lib/docs-markdown.mjs";
 
+export function sourceHash(englishText) {
+  return createHash("sha256").update(englishText).digest("hex");
+}
+
 export const sectionComponents = new Set(["accordionOpen", "stepOpen", "tabOpen"]);
 
 // The shared parser already accounts for explicit IDs and collision suffixes.
@@ -34,7 +38,7 @@ export function componentAliases(source, {tokens, ids}) {
 export function preserveSourceComponentAnchors(source, translated, root, sourceFile, translatedFile) {
   if (!/<(?:Accordion|Step|Tab)\b/u.test(source)) return translated;
   const metadata = parseFrontmatter(translated).data["x-i18n"];
-  if (!metadata || metadata.source_hash !== createHash("sha256").update(source).digest("hex")) return translated;
+  if (!metadata || metadata.source_hash !== sourceHash(source)) return translated;
   const md = createDocsMarkdown();
   const anchors = componentAnchors(parseDocsDocument(source, md, {root, sourceFile}).tokens);
   const local = parseDocsDocument(translated, md, {root, sourceFile: translatedFile});
