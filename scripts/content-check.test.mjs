@@ -36,6 +36,7 @@ test("flags banned words", () => {
     "Find it on Claw" + "Hub.",
     "額度用完換帳號。",
     "專案代理（Leader）負責排流程。",
+    "總管會分派工作。",
     "It costs $5 a month.",
   ];
   for (const text of cases) {

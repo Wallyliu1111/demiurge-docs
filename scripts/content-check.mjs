@@ -14,6 +14,7 @@ const MARKS = new RegExp(["open" + "claw", "mol" + "ty", "claw" + "hub", "cla" +
 // Checked on every line (frontmatter and code included). Applied after the allowed pricing sentences are removed.
 const LINE_RULES = [
   [/\b(?:gods?|leaders?|leadership|executors?)\b/i, "internal role name (use Main Agent, Project Agent, Execution Agent)"],
+  [/總管/, "retired role word (use 主代理／專案代理／執行代理)"],
   [/\b(?:prices?|priced)\b|pricing/i, "price word (only \"Pricing may change later\" is allowed)"],
   [/\b(?:sell|sells|selling|sellers?|sold|resell\w*)\b/i, "sell word"],
   [/\bpurchas(?:e|es|ed|ing)\b/i, "purchase word"],
