@@ -11,7 +11,7 @@ test("patch details follow the fix inline and retain native keyboard access", as
   <details class="release-source-toggle release-source-inline">
   <summary>More details</summary>
 
-  [#123](https://github.com/openclaw/openclaw/pull/123), thanks to [@example](https://github.com/example).
+  [#123](https://github.com/Wallyliu1111/Demiurge/pull/123), thanks to [@example](https://github.com/example).
 
   </details>
 

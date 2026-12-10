@@ -18,7 +18,7 @@ document.body.classList.toggle("has-docked-toc",Boolean(summary?.height&&Math.ab
 }
 syncHeaderSurface();addEventListener("scroll",syncHeaderSurface,{passive:true});
 const modal=document.querySelector(".search-modal");const input=document.querySelector("[data-search-input]");const results=document.querySelector("[data-search-results]");let pagefindReady;let pagefindLoadAttempt=0;let navigating=false;let searchActiveIndex=-1;
-function withBase(url){const base=window.OPENCLAW_DOCS_BASE||"";if(!base||!url.startsWith("/"))return url;return url===base||url.startsWith(base+"/")?url:base+url}
+function withBase(url){const base=window.DEMIURGE_DOCS_BASE||"";if(!base||!url.startsWith("/"))return url;return url===base||url.startsWith(base+"/")?url:base+url}
 function closeLanguage(){const picker=document.querySelector("[data-language-picker]");const trigger=document.querySelector("[data-language-trigger]");const restore=picker?.querySelector(".language-menu")?.contains(document.activeElement);picker?.classList.remove("open");trigger?.setAttribute("aria-expanded","false");if(restore)trigger?.focus({preventScroll:true})}
 function focusLanguageOption(option){
 if(!option)return;option.focus({preventScroll:true});
@@ -37,12 +37,12 @@ let next;if(e.key==="ArrowDown")next=(index+1)%options.length;else if(e.key==="A
 e.preventDefault();focusLanguageOption(options[next]);return true;
 }
 function isPlainLeftClick(e){return e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey}
-function isDocsPage(url){if(url.origin!==location.origin)return false;const base=window.OPENCLAW_DOCS_BASE||"";if(base&&url.pathname!==base&&!url.pathname.startsWith(base+"/"))return false;if(/\\/(?:assets|pagefind)\\//.test(url.pathname))return false;return !/\\.[a-z0-9]{2,8}$/i.test(url.pathname)}
+function isDocsPage(url){if(url.origin!==location.origin)return false;const base=window.DEMIURGE_DOCS_BASE||"";if(base&&url.pathname!==base&&!url.pathname.startsWith(base+"/"))return false;if(/\\/(?:assets|pagefind)\\//.test(url.pathname))return false;return !/\\.[a-z0-9]{2,8}$/i.test(url.pathname)}
 function sameSidebarLinks(a,b){const signature=node=>[...node.querySelectorAll("a,summary,h2")].map(el=>el.tagName+":"+(el.getAttribute("href")||"")+":"+el.textContent);const ah=signature(a),bh=signature(b);return ah.length===bh.length&&ah.every((value,i)=>value===bh[i])}
 function updateSidebarFade(){const sidebar=document.querySelector(".sidebar");if(!sidebar)return;const levels=sidebar.querySelector(".docs-sidebar-levels");if(levels){levels.updateFade();return}const overflow=sidebar.scrollHeight>sidebar.clientHeight+1;const canUp=overflow&&sidebar.scrollTop>1;const canDown=overflow&&sidebar.scrollTop+sidebar.clientHeight<sidebar.scrollHeight-1;sidebar.classList.toggle("has-overflow",overflow);sidebar.classList.toggle("can-scroll-up",canUp);sidebar.classList.toggle("can-scroll-down",canDown)}
 function scrollActiveNavLink(){const sidebar=document.querySelector(".sidebar");const active=[...sidebar?.querySelectorAll(".nav-link.active")||[]].find(isUsableFocusTarget);if(!sidebar||!active||!isUsableFocusTarget(active)){updateSidebarFade();return}const scroller=active.closest(".docs-sidebar-context > .docs-sections,.docs-sidebar-directory")||sidebar;const target=scroller.scrollTop+active.getBoundingClientRect().top-scroller.getBoundingClientRect().top-scroller.clientHeight/2+active.offsetHeight/2;const max=scroller.scrollHeight-scroller.clientHeight;scroller.scrollTop=Math.max(0,Math.min(max,target));updateSidebarFade()}
 // Bump only for an intentional site-wide reset; v2 introduces the Reddit/Discord/X invitation.
-const communityInviteKey="openclaw.docs.community-invite.v2";
+const communityInviteKey="demiurge.docs.community-invite.v1";
 let communityFooterVisible=false;
 // Null means storage is unusable or holds a value that is not ours, and the card stays hidden;
 // an empty object is a browser that has never dismissed it.
@@ -216,10 +216,10 @@ function codeTextForCopy(block){const lines=[...block?.querySelectorAll(".code-l
 function pageMarkdownForCopy(control){const source=control.closest(".article")?.querySelector("[data-page-markdown]");if(!source)return"";try{return JSON.parse(source.textContent||'""')}catch{return source.textContent||""}}
 function copyPageMarkdown(control){return copyText(pageMarkdownForCopy(control),control)}
 function toggleCodeExpand(control){const block=control.closest(".oc-code");if(!block)return;const expanded=!block.classList.contains("is-expanded");block.classList.toggle("is-expanded",expanded);control.setAttribute("aria-expanded",String(expanded));control.textContent=expanded?"Show less":"Show more"}
-const feedbackStoragePrefix="openclaw.docs.feedback:";
+const feedbackStoragePrefix="demiurge.docs.feedback:";
 function feedbackPath(section){return section?.dataset.feedbackPath||new URL(location.href).pathname||"/"}
 function feedbackStorageKey(section){return feedbackStoragePrefix+feedbackPath(section)}
-function feedbackRepo(section){const repo=section?.dataset.feedbackRepo||"openclaw/openclaw";return /^[^/\\s]+\\/[^/\\s]+$/.test(repo)?repo:"openclaw/openclaw"}
+function feedbackRepo(section){const repo=section?.dataset.feedbackRepo||"Wallyliu1111/Demiurge";return /^[^/\\s]+\\/[^/\\s]+$/.test(repo)?repo:"Wallyliu1111/Demiurge"}
 function feedbackPageUrl(section){return section?.dataset.feedbackUrl||location.href}
 function feedbackIssueUrl(section){const path=feedbackPath(section);const url=new URL("https://github.com/"+feedbackRepo(section)+"/issues/new");const detail=section?.querySelector("[data-feedback-detail]")?.value.trim();const body=["Page: "+path,"URL: "+feedbackPageUrl(section),"",detail?"Missing or confusing:":"","",detail||""].filter((part,i)=>part||i<3).join("\\n");url.searchParams.set("title","Docs feedback: "+path);url.searchParams.set("body",body);return url.href}
 function setFeedbackState(section,value,{persist=false}={}){if(!section)return;const result=section.querySelector("[data-feedback-result]");const composer=section.querySelector("[data-feedback-composer]");section.querySelectorAll("[data-feedback-value]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.feedbackValue===value)));if(result)result.value=value==="yes"?"Thanks.":"";if(composer)composer.hidden=value!=="no";if(persist)try{localStorage.setItem(feedbackStorageKey(section),value)}catch{}}
@@ -324,7 +324,7 @@ modal?.addEventListener("focusin",e=>{const option=e.target.closest?.('[role="op
 document.addEventListener("click",e=>{const suggestion=e.target.closest("[data-search-suggestion]");if(!suggestion||!input)return;input.value=suggestion.dataset.searchSuggestion||"";input.focus();scheduleSearch(true)});
 `;
   // Hash the complete emitted runtime before adding its identity, avoiding a
-  // self-referential hash. Serialized analytics/config and hashed lazy module
+  // self-referential hash. Serialized config and hashed lazy module
   // paths participate; a cached runtime keeps its own identity across PJAX.
   const release = "js-" + createHash("sha256").update(source).digest("hex").slice(0, 12);
   return `const docsRuntimeRelease=${JSON.stringify(release)};\n${source}`;

@@ -9,14 +9,3 @@ test("landing composition preserves source prose, links and anchors while promot
   const result = homeContentHtml(intro + cards + remainder);
   assert.equal(result, cards + `<div class="home-intro">${intro}</div>` + remainder);
 });
-
-test("only the initial known brand pair is replaced; substantive and later images survive", () => {
-  const pair = '<p><img src="/assets/openclaw-hero-light.png"><img src="/assets/openclaw-hero-dark.png"></p>';
-  const title = '<h1 id="brand">Brand</h1>';
-  assert.equal(homeContentHtml(title + pair + '<p>Source.</p>'), title + '<p>Source.</p>');
-  for (const html of [
-    title + pair.replace('</p>', 'Source caption.</p>'),
-    title + '<p>Introduction.</p>' + pair,
-    title + '<p><img src="/assets/example.png"></p>',
-  ]) assert.equal(homeContentHtml(html), html);
-});

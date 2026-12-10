@@ -17,8 +17,7 @@ const markdown = '# Diagrams\n\n' + [source, source, hostile, 'flowchart LR\n Br
 // WebKit is only available when its browser is installed (no browser download in this repo setup).
 const webkitMissing = !fs.existsSync(webkit.executablePath()) ? "WebKit browser is not installed" : false;
 for (const [name, engine] of [["Chromium", chromium], ["WebKit", webkit]]) {
-  // todo until Task 2 ships a woff2 webfont: the test waits for a .woff2 request, and the Switzer files are not in this repo.
-  test(name + " uses loaded fonts, unique accessible SVG and strict diagram isolation", { todo: "no woff2 webfont until Task 2", timeout: 20000 }, async t => {
+  test(name + " uses loaded fonts, unique accessible SVG and strict diagram isolation", { todo: name === "WebKit" ? webkitMissing : false, timeout: 20000 }, async t => {
     const f = fixture(t, [], { "guide.md": markdown });
     fs.symlinkSync(path.resolve("node_modules"), path.join(f.root, "node_modules"), process.platform === "win32" ? "junction" : "dir");
     const built = f.build();

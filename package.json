@@ -3,14 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "docs:build": "node scripts/docs-site/build.mjs && node scripts/docs-site/search-index.mjs && node scripts/docs-site/source-index.mjs && node scripts/docs-site/pagefind-build.mjs && node scripts/docs-site/pagefind-normalize.mjs",
+    "docs:build": "node scripts/docs-site/build.mjs && node scripts/docs-site/search-index.mjs && node scripts/docs-site/pagefind-build.mjs && node scripts/docs-site/pagefind-normalize.mjs",
     "docs:build:shell": "DOCS_SITE_ARTIFACT_MODE=shell node scripts/docs-site/build.mjs",
     "docs:build:preview": "DOCS_SITE_ARTIFACT_MODE=shell DOCS_SITE_PREVIEW_LOCALE=en DOCS_SITE_PREVIEW_PAGES_PER_GROUP=2 DOCS_SITE_PREVIEW_MAX_PAGES=30 node scripts/docs-site/build.mjs",
     "docs:smoke": "node scripts/docs-site/smoke.mjs",
     "docs:smoke:shell": "DOCS_SITE_ARTIFACT_MODE=shell node scripts/docs-site/smoke.mjs",
-    "docs:visual": "node scripts/docs-site/visual-smoke.mjs",
-    "docs:visual:locales": "node scripts/docs-site/locale-parity-visual.mjs",
-    "docs:check": "npm run docs:build && npm run docs:smoke && npm run docs:visual",
+    "docs:check": "npm run docs:build && npm run docs:smoke",
     "test": "node --test scripts/docs-site/*.test.mjs"
   },
   "devDependencies": {
@@ -23,11 +21,8 @@
     "markdown-it-anchor": "10.1.0",
     "pagefind": "1.6.0",
     "pele": "1.13.0",
-    "playwright": "^1.65.2",
+    "playwright": "1.65.0",
     "tsx": "4.23.15",
     "yaml": "2.9.1"
-  },
-  "dependencies": {
-    "@openclaw/carapace": "git+https://github.com/openclaw/carapace.git#v0.6.3"
   }
 }

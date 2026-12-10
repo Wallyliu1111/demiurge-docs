@@ -29,7 +29,7 @@ export function run(root, script, env = {}, imports = [], options = {}) {
 }
 
 export function fixture(t, redirects = [], sources = {}, basePath = "") {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "openclaw-markdown-redirect-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "docs-markdown-redirect-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   write(root, "no-network.mjs", 'globalThis.fetch = () => { throw new Error("Unexpected outbound fetch"); };\n');
   fs.mkdirSync(path.join(root, "scripts"));

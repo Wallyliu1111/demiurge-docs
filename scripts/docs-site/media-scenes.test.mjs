@@ -11,7 +11,7 @@ const scenes = (document) => find(document, (node) => hasClass(node, "docs-media
 test("standalone HTML images and SVG illustrations receive backgrounds inside steps", () => {
   const document = render(`
 <Steps>
-  <Step title="Install OpenClaw">
+  <Step title="Install Demiurge">
     <Tabs>
       <Tab title="macOS / Linux">
         <img
@@ -39,19 +39,6 @@ test("standalone HTML images and SVG illustrations receive backgrounds inside st
   assert.equal(find(document, (node) => node.name === "a")[0].attribs.href, "/dashboard");
 });
 
-test("backgrounds vary by image and remain stable across page order, captions, and markup", () => {
-  const sources = ["/dashboard.webp", "/settings.png", "/assets/install-script.svg", "/images/groups-flow.svg", "/onboarding.png", "/channels.png"];
-  const backgrounds = (document) => new Map(scenes(document).map((scene) => [
-    find(scene, (node) => node.name === "img" && !hasClass(node, "docs-media-background"))[0].attribs.src,
-    find(scene, (node) => hasClass(node, "docs-media-background"))[0].attribs.src,
-  ]));
-  const original = backgrounds(render(sources.map((src) => `![Screenshot](${src})`).join("\n\n")));
-  const reordered = backgrounds(render(sources.toReversed().map((src) => `<Frame caption="Outra legenda"><img src="${src}" alt="Captura"></Frame>`).join("\n\n")));
-  assert.equal(original.size, sources.length);
-  assert.ok(new Set(original.values()).size > 1, "different images should use different approved backgrounds");
-  for (const src of sources) assert.equal(reordered.get(src), original.get(src), src);
-});
-
 test("article diagrams and demos share a single decorative frame without losing content or controls", () => {
   const document = render(`
 \`\`\`mermaid
@@ -72,10 +59,7 @@ flowchart LR
   assert.equal(scenes(document).length, 5);
   for (const scene of scenes(document)) {
     assert.equal(scenes(scene).length, 0, "explicit Frames must not receive nested frames");
-    const backgrounds = find(scene, (node) => hasClass(node, "docs-media-background"));
-    assert.equal(backgrounds.length, 1);
-    assert.equal(backgrounds[0].attribs.alt, "");
-    assert.equal(backgrounds[0].attribs.loading, "lazy");
+    assert.equal(find(scene, (node) => hasClass(node, "docs-media-background")).length, 0, "the frame is a CSS gradient, not an image");
   }
   assert.equal(find(document, (node) => node.attribs["data-mermaid"])[0].attribs["data-mermaid"], "flowchart LR\n  A[Chat] --> B[Gateway]");
   assert.equal(DomUtils.textContent(find(document, (node) => node.name === "figcaption")[0]), "Connected channel");
@@ -85,7 +69,7 @@ flowchart LR
   assert.equal(find(document, (node) => node.name === "iframe")[0].attribs.title, "Product walkthrough");
 });
 
-test("inline icons, brand illustrations, and source code are not turned into demos", () => {
+test("inline icons, and source code are not turned into demos", () => {
   const document = render(`
 Use ![Status](/status.png) next to the label.
 
@@ -95,14 +79,12 @@ Use ![Status](/status.png) next to the label.
 
 <p>See <a href="/status"><img src="/status.svg" alt="Status"></a> for details.</p>
 
-<p><img src="/assets/openclaw-hero-light.png"><img src="/assets/openclaw-hero-dark.png"></p>
-
 \`\`\`html
 <video controls src="/example.mp4"></video>
 \`\`\`
 `);
   assert.equal(scenes(document).length, 0);
-  assert.equal(find(document, (node) => node.name === "img").length, 6);
+  assert.equal(find(document, (node) => node.name === "img").length, 4);
   assert.match(DomUtils.textContent(document), /Use\s+next to the label/);
   assert.equal(find(document, (node) => node.name === "img")[0].attribs.alt, "Status");
   assert.match(DomUtils.textContent(document), /<video controls src="\/example.mp4"><\/video>/);

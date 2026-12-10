@@ -1,0 +1,15 @@
+/* Design tokens and component styles adapted for the Demiurge docs site.
+   MIT licence; source and copyright in THIRD_PARTY_NOTICES.md. */
+:root {
+  /* Inter (OFL-1.1) is bundled in scripts/docs-site/fonts; CJK falls back to system fonts. */
+  --oc-font-display: Inter, "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+  --oc-font-body: Inter, "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+  --oc-font-serif: Georgia, "Times New Roman", serif;
+  --oc-font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, monospace;
+
+  --font-display: var(--oc-font-display);
+  --font-body: var(--oc-font-body);
+  --font-serif: var(--oc-font-serif);
+  --font-mono: var(--oc-font-mono);
+}
+

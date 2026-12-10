@@ -1,6 +1,6 @@
-/* Community-site composition, measured against community.openclaw.ai on 2026-09-25.
+/* Community-site composition.
    Full-width side rails surround a centered, readable article.
-   Carapace continues to own color, type, controls and meaningful status tokens. */
+   The design tokens continue to own color, type, controls and meaningful status tokens. */
 :root {
   --docs-nav: 240px;
   --docs-toc: 220px;
@@ -223,15 +223,7 @@ body:not(.docs-home) .doc .oc-card-group:not(.oc-card-cols-1):not(.oc-card-cols-
 .docs-home .doc > .oc-card-grid:not(:first-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .docs-home .doc > .oc-card-grid:first-child > .oc-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .docs-home .doc > .oc-card-grid:first-child { margin-top: 0; }
-.docs-hero { --oc-hero-art-enabled: 1; --oc-hero-motion-enabled: 1; --hero-art-height: min(30vh, 300px); --hero-overlap: 96px; position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; padding: calc(var(--hero-art-height) - var(--hero-overlap) + 82px) 32px 68px; border-bottom: 1px solid var(--line); text-align: center; }
-.docs-hero::before { content: ""; position: absolute; z-index: -1; inset: 0; background-image: radial-gradient(var(--oc-chart-line) 1px, transparent 1.5px); background-size: 26px 26px; mask-image: linear-gradient(#000, transparent 90%); pointer-events: none; }
-.docs-hero .oc-hero-art { position: absolute; z-index: -1; inset: 0 0 auto; display: flex; justify-content: center; height: var(--hero-art-height); overflow: hidden; mask-image: linear-gradient(to bottom, transparent, #000 40%, #000 68%, transparent 92%); pointer-events: none; user-select: none; }
-.docs-hero .oc-hero-art pre { flex-shrink: 0; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; color: var(--brand); font: 11px/1.3 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 1px; opacity: .65; white-space: pre; }
-:root[data-theme="light"] .docs-hero .oc-hero-art pre { opacity: .5; }
-.docs-hero .oc-hero-mark { position: absolute; top: calc(var(--hero-art-height) - var(--hero-overlap)); left: 50%; width: 72px; height: 72px; transform: translateX(-50%); filter: drop-shadow(0 0 24px color-mix(in srgb, var(--brand) 25%, transparent)); pointer-events: none; }
 .hero-eyebrow { margin: 0 0 20px; color: var(--brand); font: 600 11.52px/1.6 var(--oc-font-mono); letter-spacing: .1em; text-transform: uppercase; }
-.docs-hero h1 { max-width: 960px; margin: 0; color: var(--ink); font: 600 clamp(38.4px, 5.6vw, 60.8px)/1.08 var(--oc-font-display); letter-spacing: -.03em; text-wrap: balance; }
-.docs-hero h1 em { color: var(--brand); font: italic 400 1em/1.08 var(--oc-font-serif); letter-spacing: -.015em; }
 .hero-description { width: 100%; max-width: 620px; margin: 22px 0 0; color: var(--muted); font-size: 16px; line-height: 1.8; text-wrap: pretty; }
 .hero-search { display: flex; align-items: center; gap: 16px; width: min(100%, 544px); min-height: 52px; margin-top: 36px; padding: 0 16px; border: 1px solid var(--oc-control-border, var(--muted)); border-radius: 8px; background: var(--bg); color: var(--text); font: 400 16px/1.5 var(--oc-font-mono); text-align: start; cursor: pointer; }
 .hero-search:hover { background: var(--oc-bg-surface); border-color: var(--muted); }
@@ -255,7 +247,6 @@ body:not(.docs-home) .doc .oc-card-group:not(.oc-card-cols-1):not(.oc-card-cols-
   .docs-home .home-section-title { margin-top: 28px; }
   .docs-home .doc > .oc-card-grid:not(:first-child) { grid-template-columns: 1fr; }
   .doc .oc-card-grid > .oc-card, .doc .oc-card-group > .oc-card { padding: 24px 20px; }
-  .docs-hero { padding-inline: 20px; padding-bottom: 52px; }
   .hero-search { margin-top: 32px; }
   .site-footer-inner { grid-template-columns: 1fr; }
   .site-footer-brand { grid-column: auto; }
@@ -263,8 +254,6 @@ body:not(.docs-home) .doc .oc-card-group:not(.oc-card-cols-1):not(.oc-card-cols-
   .site-footer-links:last-child { border-bottom: 0; }
 }
 @media (max-width: 640px) {
-  .docs-hero { --hero-art-height: min(26vh, 230px); --hero-overlap: 70px; }
-  .docs-hero .oc-hero-art pre { font-size: 9px; letter-spacing: 1.5px; }
   .hero-search kbd { display: none; }
 }
 
@@ -349,3 +338,10 @@ body.has-community-invite .sidebar { max-height: min(calc(100dvh - var(--header-
   :root[dir="rtl"] .sidebar { padding-block-end: 80px; }
   .docs-section > summary { min-height: 36px; padding-block: 7px; }
 }
+
+/* Logo marks: the logo is a square image without transparency, so round its corners. */
+.docs-layout .brand img { border-radius: 22%; }
+.community-invite__header { position: relative; display: grid; place-items: center; background: linear-gradient(135deg, #be945e, #4a3410); }
+.community-invite__logo { width: 72px; height: 72px; border-radius: 16px; box-shadow: 0 6px 18px rgb(0 0 0 / 35%); }
+.home-discord-art { display: grid; place-items: center; background: linear-gradient(135deg, #be945e, #3a2a10); }
+.docs-layout .home-discord-art img { position: static; width: 96px; height: 96px; border-radius: 20px; object-fit: contain; box-shadow: 0 6px 18px rgb(0 0 0 / 35%); }

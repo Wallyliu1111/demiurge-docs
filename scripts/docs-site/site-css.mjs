@@ -4,14 +4,8 @@ const releaseAnnouncementCss = fs.readFileSync(new URL("./release-announcement.c
 const maturityCss = fs.readFileSync(new URL("./maturity.css", import.meta.url), "utf8");
 const docsLayoutCss = fs.readFileSync(new URL("./docs-layout.css", import.meta.url), "utf8");
 const siteLayoutCss = fs.readFileSync(new URL("./site-layout.css", import.meta.url), "utf8");
-const designSystemCss = [
-  "@openclaw/carapace/tokens.css",
-  "@openclaw/carapace/themes.css",
-  "@openclaw/carapace/typography.css",
-  "@openclaw/carapace/components.css",
-  "@openclaw/carapace/themes/product.css",
-]
-  .map((specifier) => fs.readFileSync(new URL(import.meta.resolve(specifier)), "utf8"))
+const designSystemCss = ["tokens.css", "themes.css", "typography.css", "components.css", "themes/product.css"]
+  .map((file) => fs.readFileSync(new URL(`./design/${file}`, import.meta.url), "utf8"))
   .join("\n");
 
 export function siteCss() {

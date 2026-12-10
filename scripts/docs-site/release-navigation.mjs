@@ -10,12 +10,7 @@ export function patchReleaseSlugs(pages) {
     .map(page => page.slug));
 }
 
-const patchLabels = {
-  en: "Patch", sv: "Patch", de: "Patch", fr: "Correctif", es: "Parche", "pt-BR": "Correção",
-  ar: "تصحيح", fa: "وصله", "zh-CN": "补丁", "zh-TW": "修補", "ja-JP": "パッチ", ko: "패치",
-  hi: "पैच", it: "Correzione", vi: "Bản vá", nl: "Patch", tr: "Yama", uk: "Виправлення",
-  id: "Patch", pl: "Poprawka", ru: "Исправление", th: "แพตช์",
-};
+const patchLabels = { en: "Patch", "zh-TW": "修補" };
 
 export function patchReleaseBadgeHtml(locale) {
   return ` <span class="release-patch-badge">${escapeUiText(patchLabels[locale] ?? patchLabels.en)}</span>`;

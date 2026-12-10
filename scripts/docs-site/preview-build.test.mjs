@@ -38,25 +38,18 @@ test("requested pages outside navigation fit inside the 30-page preview, includi
   }
   const html = fs.readFileSync(path.join(f.site, "target/index.html"), "utf8");
   assert.match(html, /Requested page/);
-  const supportUrl = 'https://community.openclaw.ai/';
-  for (const scope of [
-    html.match(/<nav class="network-nav"[\s\S]*?<\/nav>/)[0],
-    html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)[0],
-  ]) {
-    assert.ok(scope.includes(`href="${supportUrl}">Support</a>`), 'persistent official support link');
-  }
-  assert.match(html, /<aside class="page-support"[^>]*>.*official OpenClaw support.*href="https:\/\/community\.openclaw\.ai\/">Get support<\/a>/);
+  assert.ok(html.match(/<nav class="network-nav"[\s\S]*?<\/nav>/)[0].includes('href="https://taiwansi.org/demiurge/">Website</a>'), "header Website link");
+  assert.ok(html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)[0].includes('href="https://taiwansi.org/demiurge/privacy">Privacy</a>'), "footer Privacy link");
+  assert.doesNotMatch(html, /class="page-support"/);
   assert.match(html, /Page source and issue[\s\S]*?Raise issue/);
-  for (const tag of ["docs-header", "docs-sidebar", "docs-footer", "docs-community-invite"]) {
-    assert.ok(html.includes(`href="https://openclaw.ai/discord?from=${tag}"`), tag);
-  }
+  assert.ok(html.includes('href="https://discord.gg/G8gYRp2UxY"'), "Discord link");
   const sidebar = html.match(/<aside class="sidebar">([\s\S]*?)<\/aside>/)[1];
   assert.doesNotMatch(sidebar, /sidebar-support|>Support<\/a>/, 'no duplicate sidebar support button');
   assert.equal([...sidebar.slice(sidebar.indexOf('<nav class="docs-sections"')).matchAll(/class="nav-link/g)].length, 35);
   assert.match(sidebar, /href="\/guide\/page-0"/);
-  assert.match(sidebar, /href="https:\/\/docs\.openclaw\.ai\/guide\/page-34" data-preview-live/);
+  assert.match(sidebar, /href="https:\/\/docs\.taiwansi\.org\/guide\/page-34" data-preview-live/);
   assert.doesNotMatch(html, /aria-label="Local preview"/);
-  assert.match(html, /href="https:\/\/docs\.openclaw\.ai\/guide\/page-34"/);
+  assert.match(html, /href="https:\/\/docs\.taiwansi\.org\/guide\/page-34"/);
   for (const file of ["fr", "sitemap.xml", "llms.txt", "robots.txt", "og"]) {
     assert.equal(fs.existsSync(path.join(f.site, file)), false, file);
   }
@@ -165,7 +158,7 @@ test("preview output cannot erase tracked files or escape through symlinked ance
   fs.mkdirSync(path.join(f.root, ".cache"));
   fs.symlinkSync(path.join(f.root, "docs"), path.join(f.root, ".cache/link"));
   assert.throws(() => resolvePreviewPaths(f.root, args(path.join(f.root, ".cache/link/new"))), /outside source/);
-  write(f.root, ".cache/tracked/.openclaw-docs-preview", "marker");
+  write(f.root, ".cache/tracked/.demiurge-docs-preview", "marker");
   write(f.root, ".cache/tracked/keep.txt", "Tracked file");
   execFileSync("git", ["init", "--quiet", f.root]);
   execFileSync("git", ["-C", f.root, "add", ".cache/tracked/keep.txt"]);

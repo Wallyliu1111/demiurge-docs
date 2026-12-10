@@ -19,7 +19,7 @@ import { peleAssetName, peleEntry, peleRuntime } from "./pele-runtime.mjs";
 import { chromeStringsForLocale } from "./chrome-strings.mjs";
 import { createMarkdownRenderer, renderMdxish, copyControlContent } from "./mdx-ish.mjs";
 import { createRenderCache } from "./render-cache.mjs";
-import { editSourceUrlForPage, frontmatterSourcePath, readSourceMetadata } from "./edit-source.mjs";
+import { editSourceUrlForPage } from "./edit-source.mjs";
 import { elementsFixture } from "./elements-fixture.mjs";
 import { parseFrontmatter } from "../../lib/docs-markdown.mjs";
 import { activeTabTitle, groupForPage, flattenNavEntries, flattenNav } from "./navigation.mjs";
@@ -41,16 +41,18 @@ const siteAssetsDir = path.join(root, "scripts", "docs-site");
 const shellPublicAssetsDir = path.join(siteAssetsDir, "assets");
 const redirectMetadataPath = path.join(root, "dist", "docs-markdown-redirects.json");
 const config = JSON.parse(fs.readFileSync(path.join(docsDir, "docs.json"), "utf8"));
-const sourceMetadata = readSourceMetadata(sourceRoot);
 const md = createMarkdownRenderer();
 const renderArticle = (markdown, options) => renderMdxish(markdown, md, options);
 const basePath = normalizeBasePath(process.env.DOCS_SITE_BASE_PATH ?? "");
 const legacyBasePath = normalizeBasePath(process.env.DOCS_SITE_LEGACY_BASE_PATH ?? "/docs");
 const canonicalOrigin = (process.env.DOCS_SITE_CANONICAL_ORIGIN
-  ?? (process.env.DOCS_SITE_CNAME ? `https://${process.env.DOCS_SITE_CNAME}` : "https://docs.openclaw.ai"))
+  ?? (process.env.DOCS_SITE_CNAME ? `https://${process.env.DOCS_SITE_CNAME}` : "https://docs.taiwansi.org"))
   .replace(/\/$/, "");
-const feedbackIssueRepository = normalizeRepository(process.env.DOCS_FEEDBACK_ISSUE_REPO ?? "openclaw/openclaw");
-const supportUrl = "https://community.openclaw.ai/";
+const feedbackIssueRepository = normalizeRepository(process.env.DOCS_FEEDBACK_ISSUE_REPO ?? "Wallyliu1111/Demiurge");
+const websiteUrl = "https://taiwansi.org/demiurge/";
+const githubUrl = "https://github.com/Wallyliu1111/Demiurge";
+const discordUrl = "https://discord.gg/G8gYRp2UxY";
+const accentColor = "#be945e";
 const ogImagePath = "/assets/og-card.png";
 const shellCss = siteCss();
 const shellJs = siteJs();
@@ -101,9 +103,7 @@ if (previewMode) {
   pageByKey = new Map(pages.map((page) => [pageKey(page.locale, page.slug), page]));
   // Keep the full source navigation. Only rendering is bounded; unbuilt links use live docs.
 }
-const localePickerLabels = {
-  "pt-BR": "Português (BR)"
-};
+const localePickerLabels = {};
 
 // Preview builds skip redirects, so never let an earlier full build's records survive.
 if (customOutput) {
@@ -175,7 +175,6 @@ function collectPages(localeList) {
         slug,
         file,
         rel,
-        sourcePath: frontmatterSourcePath(parsed.data),
         raw,
         title,
         summary: String(parsed.data.summary ?? ""),
@@ -332,13 +331,12 @@ ${canonicalUrl ? `<meta property="og:url" content="${escapeAttr(canonicalUrl)}">
 <meta name="twitter:description" content="${escapeAttr(description)}">
 <meta name="twitter:image" content="${escapeAttr(ogImageUrl)}">
 <meta name="twitter:image:alt" content="${escapeAttr(`${config.name} — ${description}`)}">
-<meta name="theme-color" content="#f5654a">
-<link rel="icon" href="${publicPath("/assets/openclaw.svg")}" type="image/svg+xml">
+<meta name="theme-color" content="${accentColor}">
 <link rel="icon" type="image/png" sizes="32x32" href="${publicPath("/assets/favicon-32.png")}">
 <link rel="apple-touch-icon" href="${publicPath("/assets/apple-touch-icon.png")}">
-<link rel="preload" href="${publicPath("/assets/fonts/Switzer-Regular.woff2")}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${publicPath("/assets/fonts/Inter-400.woff2")}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${assetUrl("/assets/docs-site.css")}">
-<script>window.OPENCLAW_DOCS_BASE=${JSON.stringify(basePath)};document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"</script>
+<script>window.DEMIURGE_DOCS_BASE=${JSON.stringify(basePath)};document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"</script>
 </head>
 <body class="oc-app-surface docs-layout${page.slug === "index" ? " docs-home" : ""}${home ? " docs-home-layout" : ""}">
 ${siteHeader(page)}
@@ -357,7 +355,7 @@ ${pageStatus(page)}
 </header>
 ${pageSearchMetadata(page, nav)}
 <div class="doc"${page.hidden ? ' data-pagefind-ignore' : ' data-pagefind-body'}>${html}</div>
-${page.hidden ? "" : `<aside class="page-support" aria-label="Official OpenClaw support" data-pagefind-ignore><p>For official OpenClaw support, visit our support forum.</p><a href="${supportUrl}">Get support</a></aside>`}
+
 ${page.hidden ? "" : pageFeedback(page)}
 ${pager(prev, next)}
 </main>
@@ -377,14 +375,14 @@ function assetUrl(file) {
 
 function siteHeader(page) {
   const controls = homeStringsForLocale(page.locale).controls;
-  const network = [["Product", "https://openclaw.ai/"], ["Install", "https://openclaw.ai/install"], ["Ecosystem", "https://openclaw.ai/ecosystem"], ["Integrations", "https://openclaw.ai/integrations"], ["Blog", "https://openclaw.ai/blog"], ["Community", "https://community.openclaw.ai/"], ["Support", supportUrl]];
+  const network = [["Website", websiteUrl], ["GitHub", githubUrl]];
   return `<header class="site-header">
 <div class="header-row">
-<div class="header-left"><a class="brand" href="${pageUrl(allPageByKey.get(pageKey(page.locale, "index")) ?? page)}"${previewLinkAttrs(allPageByKey.get(pageKey(page.locale, "index")) ?? page, "OpenClaw Docs")}><img src="${publicPath("/assets/openclaw.svg")}" alt=""><span class="brand-name">OpenClaw</span><span class="brand-tag">Docs</span></a></div>
+<div class="header-left"><a class="brand" href="${pageUrl(allPageByKey.get(pageKey(page.locale, "index")) ?? page)}"${previewLinkAttrs(allPageByKey.get(pageKey(page.locale, "index")) ?? page, "Demiurge Docs")}><img src="${publicPath("/assets/logo.png")}" alt=""><span class="brand-name">Demiurge</span><span class="brand-tag">Docs</span></a></div>
 <button class="search-button" type="button" data-search-open aria-label="${escapeAttr(controls[0])}">${icon("search")}<span class="search-label">${escapeHtml(controls[0])}</span><span class="search-shortcut" aria-hidden="true">${icon("command")}<span>K</span></span></button>
 <div class="header-actions">
-<nav class="network-nav" aria-label="OpenClaw sites">${network.map(([label, href]) => `<a href="${href}">${label}</a>`).join("")}</nav>
-<nav class="header-links" aria-label="Community and preferences"><div class="header-social-group" role="group" aria-label="Social links">${socialIconLinks("docs-header")}</div><div class="header-preferences-group" role="group" aria-label="Preferences">${languagePicker(page)}<button class="theme-toggle" type="button" data-theme-toggle aria-label="${escapeAttr(controls[1])}"><span class="theme-toggle-icon theme-toggle-icon-dark">${icon("moon")}</span><span class="theme-toggle-icon theme-toggle-icon-light">${icon("sun")}</span></button></div><button class="nav-toggle" type="button" data-nav-toggle aria-label="${escapeAttr(controls[2])}" aria-expanded="false"><span></span><span></span><span></span></button></nav>
+<nav class="network-nav" aria-label="Demiurge sites">${network.map(([label, href]) => `<a href="${href}">${label}</a>`).join("")}</nav>
+<nav class="header-links" aria-label="Community and preferences"><div class="header-social-group" role="group" aria-label="Social links">${socialIconLinks()}</div><div class="header-preferences-group" role="group" aria-label="Preferences">${languagePicker(page)}<button class="theme-toggle" type="button" data-theme-toggle aria-label="${escapeAttr(controls[1])}"><span class="theme-toggle-icon theme-toggle-icon-dark">${icon("moon")}</span><span class="theme-toggle-icon theme-toggle-icon-light">${icon("sun")}</span></button></div><button class="nav-toggle" type="button" data-nav-toggle aria-label="${escapeAttr(controls[2])}" aria-expanded="false"><span></span><span></span><span></span></button></nav>
 </div>
 </div>
 </header>`;
@@ -393,37 +391,31 @@ function siteHeader(page) {
 function siteFooter() {
   const home = { locale: "en", slug: "index", title: "Docs" };
   const socials = [
-    ["X", "https://x.com/openclaw", "x-social"],
-    ["GitHub", "https://github.com/openclaw/openclaw", "github"],
-    ["Discord", "https://openclaw.ai/discord?from=docs-footer", "discord"],
-    ["Reddit", "https://www.reddit.com/r/openclaw/", "reddit"],
-    ["TikTok", "https://www.tiktok.com/@open_claw", "tiktok"],
-    ["LinkedIn", "https://www.linkedin.com/company/the-openclaw-foundation", "linkedin"],
-    ["Instagram", "https://www.instagram.com/openclaw_org/", "instagram"],
-    ["YouTube", "https://www.youtube.com/@OpenClawYT", "youtube"],
+    ["GitHub", githubUrl, "github"],
+    ["Discord", discordUrl, "discord"],
   ];
   const groups = [
-    ["Product", [["Install", "https://openclaw.ai/install"], ["Showcase", "https://openclaw.ai/showcase"], ["Integrations", "https://openclaw.ai/integrations"], ["Docs", pageUrl(home), home]]],
-    ["Resources", [["Support", supportUrl], ["Blog", "https://openclaw.ai/blog"], ["Podcast", "https://openclaw.ai/podcast"], ["Press", "https://openclaw.ai/press"], ["Shoutouts", "https://openclaw.ai/shoutouts"], ["Releases", "https://github.com/openclaw/openclaw/releases"], ["Privacy policy", "https://openclaw.ai/privacy"]]],
-    ["Project", [["Foundation", "https://openclaw.org"], ["Security", "https://openclaw.ai/security"], ["GitHub", "https://github.com/openclaw/openclaw"]]],
+    ["Product", [["Website", websiteUrl], ["Docs", pageUrl(home), home]]],
+    ["Resources", [["Releases", `${githubUrl}/releases`], ["Privacy", `${websiteUrl}privacy`], ["Terms", `${websiteUrl}terms`]]],
+    ["Project", [["GitHub", githubUrl], ["Discord", discordUrl]]],
   ];
   return `<footer class="site-footer">
 <div class="site-footer-inner">
-<section class="site-footer-brand" aria-label="OpenClaw">
-<a class="site-footer-logo" href="https://openclaw.ai">OpenClaw</a>
-<p class="site-footer-note">An <a href="https://openclaw.org">OpenClaw Foundation</a> project.</p>
+<section class="site-footer-brand" aria-label="Demiurge">
+<a class="site-footer-logo" href="${websiteUrl}">Demiurge</a>
+<p class="site-footer-note">Different AIs. One project. One team.</p>
 <nav class="site-footer-socials" aria-label="Community">${socials.map(([label, href, iconName]) => `<a href="${escapeAttr(href)}" aria-label="${escapeAttr(label)}" title="${escapeAttr(label)}" target="_blank" rel="noopener${iconName === "discord" ? " nofollow" : ""}">${icon(iconName)}</a>`).join("")}</nav>
 </section>
 ${groups.map(([title, links]) => `<nav class="site-footer-links" aria-label="${title}"><h2>${title}</h2>${links.map(([label, href, target]) => `<a href="${escapeAttr(href)}"${target ? previewLinkAttrs(target, label) : ""}>${label}</a>`).join("")}</nav>`).join("")}
 </div>
-<div class="site-footer-legal"><p>Open-source assistant infrastructure.</p><p>© 2026</p><a href="https://openclaw.org">OpenClaw Foundation</a></div>
+<div class="site-footer-legal"><p>© 2026 Demiurge</p></div>
 </footer>`;
 }
 
 function sidebar(page, nav, activeTab) {
   const copy = homeStringsForLocale(page.locale);
   return `<aside class="sidebar">
-<div class="sidebar-head"><a class="brand sidebar-brand" href="${pageUrl(allPageByKey.get(pageKey(page.locale, "index")) ?? page)}" aria-label="OpenClaw Docs"><img src="${publicPath("/assets/openclaw.svg")}" alt=""><span class="brand-name">OpenClaw</span><span class="brand-tag">Docs</span></a><button class="sidebar-close" type="button" data-nav-close aria-label="${escapeAttr(copy.controls[3])}">${icon("x")}</button></div>
+<div class="sidebar-head"><a class="brand sidebar-brand" href="${pageUrl(allPageByKey.get(pageKey(page.locale, "index")) ?? page)}" aria-label="Demiurge Docs"><img src="${publicPath("/assets/logo.png")}" alt=""><span class="brand-name">Demiurge</span><span class="brand-tag">Docs</span></a><button class="sidebar-close" type="button" data-nav-close aria-label="${escapeAttr(copy.controls[3])}">${icon("x")}</button></div>
 ${rewriteInternalUrls(docsQuickNav(page.slug, icon, page.locale), page.locale)}
 <nav class="docs-sections" aria-label="${escapeAttr(copy.navigation[6])}" data-back-label="${escapeAttr(copy.controls[4])}" data-sections-label="${escapeAttr(copy.navigation[6])}">${nav.map((tab) => {
     const current = tab.title === activeTab;
@@ -431,7 +423,7 @@ ${rewriteInternalUrls(docsQuickNav(page.slug, icon, page.locale), page.locale)}
     return `<details class="docs-section${current ? " current" : ""}" name="docs-sections" data-docs-section="${escapeAttr(tab.title)}"><summary${current ? ' aria-current="true"' : ""}><span>${escapeHtml(tab.title)}</span>${releaseVersionHtml(release, page.locale)}${icon("chevron-down")}</summary><div class="docs-section-pages">${tab.groups.map((group) => navGroupHtml(page, group)).join("")}</div></details>`;
   }).join("")}</nav>
 <div class="sidebar-tools">
-<nav class="sidebar-socials" aria-label="Community links">${socialIconLinks("docs-sidebar")}</nav>
+<nav class="sidebar-socials" aria-label="Community links">${socialIconLinks()}</nav>
 <button class="theme-toggle" type="button" data-theme-toggle aria-label="${escapeAttr(copy.controls[1])}"><span class="theme-toggle-icon theme-toggle-icon-dark">${icon("moon")}</span><span class="theme-toggle-icon theme-toggle-icon-light">${icon("sun")}</span></button>
 </div>
 </aside>`;
@@ -443,16 +435,14 @@ function communityInvite(locale) {
   const strings = chromeStringsForLocale(locale);
   return `<aside class="community-invite" aria-labelledby="community-invite-title" hidden>
 <div class="community-invite__header">
-<img class="community-invite__art community-invite__art--dark" src="${publicPath("/assets/community-invite-dark.webp")}" alt="" width="1024" height="512" loading="lazy" decoding="async" nopin="nopin" data-pin-nopin="true">
-<img class="community-invite__art community-invite__art--light" src="${publicPath("/assets/community-invite-light.webp")}" alt="" width="1024" height="512" loading="lazy" decoding="async" nopin="nopin" data-pin-nopin="true">
-<div class="community-invite__marks" aria-hidden="true"><span dir="ltr">${icon("discord")}</span></div>
+<img class="community-invite__logo" src="${publicPath("/assets/logo.png")}" alt="" width="192" height="192" loading="lazy" decoding="async">
 <button class="community-invite__close" type="button" data-community-invite-dismiss aria-label="${escapeAttr(strings.communityDismissLabel)}">${icon("x")}</button>
 </div>
 <div class="community-invite__body">
 <h2 class="community-invite__title" id="community-invite-title">${escapeHtml(strings.communityTitle)}</h2>
 <p class="community-invite__text">${escapeHtml(strings.communityBody)}</p>
 <div class="community-invite__links" dir="ltr">
-<a class="community-invite__cta" href="https://openclaw.ai/discord?from=docs-community-invite" target="_blank" rel="noopener noreferrer nofollow" aria-label="${escapeAttr(strings.communityJoin)}" title="${escapeAttr(strings.communityJoin)}">${icon("discord")}<span>${escapeHtml(strings.communityJoin)}</span></a>
+<a class="community-invite__cta" href="${discordUrl}" target="_blank" rel="noopener noreferrer nofollow" aria-label="${escapeAttr(strings.communityJoin)}" title="${escapeAttr(strings.communityJoin)}">${icon("discord")}<span>${escapeHtml(strings.communityJoin)}</span></a>
 </div>
 </div>
 </aside>`;
@@ -480,12 +470,10 @@ function localeDisplayName(code) {
   return localePickerLabels[code] ?? localeLabels[code] ?? code;
 }
 
-function socialIconLinks(placement) {
+function socialIconLinks() {
   return [
-    ["GitHub", "https://github.com/openclaw/openclaw", "github"],
-    ["Reddit", "https://www.reddit.com/r/openclaw/", "reddit"],
-    ["Discord", `https://openclaw.ai/discord?from=${placement}`, "discord"],
-    ["X", "https://x.com/openclaw", "x-social"],
+    ["GitHub", githubUrl, "github"],
+    ["Discord", discordUrl, "discord"],
   ].map(([label, href, iconName]) => `<a class="top-icon-link" href="${escapeAttr(href)}" aria-label="${escapeAttr(label)}" title="${escapeAttr(label)}"${iconName === "discord" ? ' rel="nofollow"' : ""}>${icon(iconName)}</a>`).join("");
 }
 
@@ -576,13 +564,6 @@ function truthy(value) {
 
 function icon(name) {
   const attrs = `class="icon icon-${escapeAttr(name)}" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"`;
-  // Additional footer brand glyphs from https://openclaw.ai/ (2026-10-02).
-  if (name === "tiktok") return `<svg ${attrs} fill="currentColor"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>`;
-  if (name === "linkedin") return `<svg ${attrs} fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.11 20.45H3.56V9h3.55v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0Z"/></svg>`;
-  if (name === "instagram") return `<svg ${attrs} fill="currentColor"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>`;
-  if (name === "youtube") return `<svg ${attrs} fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`;
-  if (name === "reddit") return `<svg ${attrs} fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z"/></svg>`;
-  if (name === "x-social") return `<svg ${attrs} fill="currentColor"><path d="M18.9 2H22l-6.8 7.8L23.2 22H17l-4.9-7.4L5.6 22H2.4l7.2-8.4L1.5 2h6.4l4.5 6.8L18.9 2ZM17.5 20h2L6.8 3.9H4.7L17.5 20Z"/></svg>`;
   if (name === "github") return `<svg ${attrs} fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.08 1.84 2.82 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.47 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z"/></svg>`;
   if (name === "discord") return `<svg ${attrs} fill="currentColor"><path d="M20.32 4.37A19.8 19.8 0 0 0 15.37 2.84a13.77 13.77 0 0 0-.63 1.31 18.4 18.4 0 0 0-5.48 0 13.7 13.7 0 0 0-.64-1.31 19.72 19.72 0 0 0-4.95 1.54C.55 9.07-.32 13.64.1 18.15a19.9 19.9 0 0 0 6.07 3.07 14.6 14.6 0 0 0 1.3-2.11 12.9 12.9 0 0 1-2.05-.98c.17-.13.34-.26.5-.39a14.2 14.2 0 0 0 12.16 0c.17.14.33.27.5.39-.65.38-1.33.7-2.05.98.38.74.82 1.45 1.3 2.11a19.86 19.86 0 0 0 6.08-3.07c.5-5.23-.84-9.76-3.59-13.78ZM8.02 15.38c-1.18 0-2.15-1.08-2.15-2.41 0-1.33.95-2.42 2.15-2.42 1.2 0 2.18 1.1 2.15 2.42 0 1.33-.95 2.41-2.15 2.41Zm7.96 0c-1.18 0-2.15-1.08-2.15-2.41 0-1.33.95-2.42 2.15-2.42 1.2 0 2.17 1.1 2.15 2.42 0 1.33-.95 2.41-2.15 2.41Z"/></svg>`;
   if (name === "markdown") return `<svg class="icon icon-markdown" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.25 3.75H2.75C1.64543 3.75 0.75 4.64543 0.75 5.75V12.25C0.75 13.3546 1.64543 14.25 2.75 14.25H15.25C16.3546 14.25 17.25 13.3546 17.25 12.25V5.75C17.25 4.64543 16.3546 3.75 15.25 3.75Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.75 11.25V6.75H8.356L6.25 9.5L4.144 6.75H3.75V11.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.5 9.5L13.25 11.25L15 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.25 11.25V6.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -621,6 +602,9 @@ function icon(name) {
     "send": '<path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/>',
     "paperclip": '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
     "trash": '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5"/><path d="M14 11v5"/>',
+    "folder-open": '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>',
+    "key-round": '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+    "users": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
     };
   return `<svg ${attrs} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths[name] ?? ""}</svg>`;
 }
@@ -683,7 +667,7 @@ function pager(prev, next) {
 }
 
 function pageFeedback(page) {
-  const editUrl = editSourceUrlForPage(page, sourceMetadata);
+  const editUrl = editSourceUrlForPage(page);
   const editLink = editUrl ? `<a href="${escapeAttr(editUrl)}">Edit source</a>` : "";
   const pagePath = pageRoute(page);
   const canonicalUrl = `${docsOrigin()}${pagePath}`;
@@ -698,10 +682,10 @@ function raiseIssueUrl(page) {
 
 function searchModal() {
   const suggestions = [
-    { label: "Install OpenClaw", query: "install" },
-    { label: "Connect Telegram", query: "telegram" },
-    { label: "Troubleshoot the Gateway", query: "gateway troubleshooting" },
-    { label: "Build a plugin", query: "plugins" },
+    { label: "Install Demiurge", query: "install" },
+    { label: "Sign in and your license", query: "license" },
+    { label: "Flows and Auto-Swarm", query: "flows" },
+    { label: "Agent CLIs", query: "CLI" },
   ];
   return `<div class="search-modal"><div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation"><div class="search-head">${icon("search")}<input data-search-input placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="docs-search-results"><button class="search-clear" type="button" data-search-clear aria-label="Clear search" title="Clear search" hidden>${icon("x")}</button><button class="search-close" type="button" data-search-close aria-label="Close search" title="Close search (Escape)"><span class="search-close-key">Esc</span><span class="search-close-label">Cancel</span></button></div><div class="search-hints"><p id="docs-search-suggestions-label">Suggested searches</p><div class="search-suggestions" id="docs-search-suggestions" role="listbox" aria-labelledby="docs-search-suggestions-label">${suggestions.map(({ label, query }, index) => `<button type="button" role="option" tabindex="-1" aria-selected="false" id="docs-search-suggestion-${index}" data-search-suggestion="${escapeAttr(query)}">${icon("search")}<span>${escapeHtml(label)}</span>${icon("corner-down-left")}</button>`).join("")}</div></div><div class="search-results" id="docs-search-results" data-search-results role="listbox" aria-label="Search results"></div></div></div>`;
 }
@@ -711,13 +695,13 @@ function writeLlmsIndex() {
   const lines = [
     `# ${config.name}`,
     "",
-    config.description ?? "OpenClaw documentation.",
+    config.description ?? "Demiurge documentation.",
     "",
-    "> Use this file as a lightweight map of the OpenClaw documentation. Fetch individual pages as Markdown with `.md` URLs or `Accept: text/markdown`.",
+    "> Use this file as a lightweight map of the Demiurge documentation. Fetch individual pages as Markdown with `.md` URLs or `Accept: text/markdown`.",
     "",
     "## Agent Resources",
     "",
-    `- [Markdown page export](${origin}/start/getting-started.md): Append \`.md\` to any docs page URL for clean Markdown.`,
+    `- [Markdown page export](${origin}/start/install.md): Append \`.md\` to any docs page URL for clean Markdown.`,
     `- [Sitemap](${origin}/sitemap.xml): Search crawler URL index.`,
     `- [Robots policy](${origin}/robots.txt): Bot and crawler policy.`,
     "",
@@ -749,7 +733,7 @@ function writeRobotsTxt() {
     "Google-Extended",
   ];
   const lines = [
-    "# OpenClaw documentation crawler policy",
+    "# Demiurge documentation crawler policy",
     "# Human docs are HTML. Agent-optimized docs are available as Markdown via .md URLs or Accept: text/markdown.",
     "# Agent-optimized docs are available through /llms.txt and page-level Markdown.",
     "",
@@ -791,7 +775,7 @@ function englishDocsPages() {
 }
 
 function docsOrigin() {
-  return (canonicalOrigin || "https://docs.openclaw.ai").replace(/\/$/, "");
+  return (canonicalOrigin || "https://docs.taiwansi.org").replace(/\/$/, "");
 }
 
 function writeRedirects() {
@@ -962,7 +946,7 @@ function normalizeBasePath(value) {
 
 function normalizeRepository(value) {
   const repo = String(value).trim();
-  return /^[^/\s]+\/[^/\s]+$/.test(repo) ? repo : "openclaw/openclaw";
+  return /^[^/\s]+\/[^/\s]+$/.test(repo) ? repo : "Wallyliu1111/Demiurge";
 }
 
 function stripTags(value) {

@@ -5,7 +5,7 @@ import { homeStringsForLocale } from "./home-strings.mjs";
 export function latestReleaseAnnouncement(pages) {
   let latest = null;
   for (const page of pages) {
-    const match = /^releases\/(\d{4})\.(\d+)\.(\d+)$/.exec(page.slug);
+    const match = /^releases\/v(\d+)\.(\d+)\.(\d+)$/.exec(page.slug);
     if (!match || page.locale !== "en" || page.hidden || page.meta?.hidden || page.meta?.beta
         || /^(draft|unreleased|prerelease)$/i.test(page.meta?.status ?? "")) continue;
     const parts = match.slice(1).map(Number);

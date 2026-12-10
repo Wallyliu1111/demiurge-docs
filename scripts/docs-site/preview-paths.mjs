@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 
-const marker = ".openclaw-docs-preview";
+const marker = ".demiurge-docs-preview";
 
 function inside(parent, child) {
   const rel = path.relative(parent, child);

@@ -5,7 +5,7 @@ import test from "node:test";
 import { DomUtils, parseDocument } from "htmlparser2";
 import { fixture, write } from "./test-helpers/redirect-fixture.mjs";
 
-// Exact docs.json subtree mirrored at 60887fb76 from openclaw/openclaw@e3e2953f.
+// Exact docs.json subtree kept as a navigation fixture.
 const protocolGroup = JSON.parse(fs.readFileSync(new URL("./fixtures/nested-navigation.json", import.meta.url), "utf8"));
 const reportedPages = ["auth-credential-semantics", "gateway/1password", "gateway/audit"];
 function leaves(entries) {

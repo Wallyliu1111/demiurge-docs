@@ -7,8 +7,8 @@ import { parseDocument, DomUtils } from "htmlparser2";
 import { latestReleaseAnnouncement } from "./release-announcement.mjs";
 import { fixture, write } from "./test-helpers/redirect-fixture.mjs";
 
-const version = "2099.9.8";
-const releaseRoute = `releases/${version}`;
+const version = "99.9.8";
+const releaseRoute = `releases/v${version}`;
 const base = "/manual";
 let browser;
 before(async () => { browser = await chromium.launch({ headless: true }); });
@@ -17,8 +17,8 @@ after(async () => { await browser?.close(); });
 function releaseFixture(t, includeRelease = true, includeNavigation = true, includeTranslatedRelease = false) {
   const sources = {
     "guide.md": "# Guide\n\n[Home](/)\n",
-    "fr/index.md": "# Accueil\n",
-    ...(includeTranslatedRelease ? { [`fr/${releaseRoute}.md`]: `# Version ${version}\n\nNotes de version.\n` } : {}),
+    "zh-TW/index.md": "# 首頁\n",
+    ...(includeTranslatedRelease ? { [`zh-TW/${releaseRoute}.md`]: `# 版本 ${version}\n\n版本說明。\n` } : {}),
     ...(includeRelease ? { [`${releaseRoute}.md`]: `# v${version}\n\nRelease details.\n\n[Home](/)\n` } : {}),
   };
   const f = fixture(t, [], sources, base);
@@ -27,7 +27,7 @@ function releaseFixture(t, includeRelease = true, includeNavigation = true, incl
       { tab: "Get started", groups: [{ group: "Docs", pages: ["index", "guide"] }] },
       ...(includeNavigation ? [{ tab: "Releases", groups: [{ group: "Release notes", pages: [releaseRoute] }] }] : []),
     ] },
-    { language: "fr", tabs: [{ tab: "Docs", groups: [{ group: "Docs", pages: ["index", ...(includeTranslatedRelease ? [releaseRoute] : [])] }] }] },
+    { language: "zh-TW", tabs: [{ tab: "Docs", groups: [{ group: "Docs", pages: ["index", ...(includeTranslatedRelease ? [releaseRoute] : [])] }] }] },
   ] } }));
   const built = f.build();
   assert.equal(built.status, 0, built.stderr);
@@ -38,13 +38,13 @@ const all = (html, predicate) => DomUtils.findAll(predicate, parseDocument(html)
 
 test("translated release pages get the same latest indicators with localized labels", (t) => {
   const f = releaseFixture(t, true, true, true);
-  const html = fs.readFileSync(path.join(f.site, "fr/index.html"), "utf8");
+  const html = fs.readFileSync(path.join(f.site, "zh-TW/index.html"), "utf8");
   const versions = all(html, node => node.attribs.class === "release-nav-version");
   const badges = all(html, node => node.attribs.class === "release-entry-badge");
   assert.equal(versions.length, 1);
   assert.equal(badges.length, 1);
-  assert.match(DomUtils.textContent(versions[0]), /Dernière version/);
-  assert.match(DomUtils.textContent(badges[0]), /Plus récente/);
+  assert.match(DomUtils.textContent(versions[0]), /最新版本/);
+  assert.match(DomUtils.textContent(badges[0]), /最新/);
 });
 
 test("announcements respect the site base, localize their labels, and require an existing release", (t) => {
@@ -53,11 +53,11 @@ test("announcements respect the site base, localize their labels, and require an
   const strip = all(home, node => node.name === "a" && node.attribs.class === "release-strip");
   assert.equal(strip.length, 1);
   assert.equal(strip[0].attribs.href, `${base}/${releaseRoute}`);
-  const translated = fs.readFileSync(path.join(f.site, "fr/index.html"), "utf8");
+  const translated = fs.readFileSync(path.join(f.site, "zh-TW/index.html"), "utf8");
   const translatedStrip = all(translated, node => node.attribs.class === "release-strip");
   assert.equal(translatedStrip.length, 1);
   assert.equal(translatedStrip[0].attribs.href, `${base}/${releaseRoute}`);
-  assert.match(DomUtils.textContent(translatedStrip[0]), /Nouvelle version/);
+  assert.match(DomUtils.textContent(translatedStrip[0]), /新版本/);
   assert.equal(all(translated, node => /^(release-nav-version|release-entry-badge)$/.test(node.attribs.class || "")).length, 0);
   const missing = releaseFixture(t, false);
   const withoutRelease = fs.readFileSync(path.join(missing.site, "index.html"), "utf8");
@@ -80,12 +80,12 @@ async function openFixture(t, f) {
   });
   await context.addInitScript(({ version }) => {
     // Existing browser data must not change the editorial release announcement.
-    localStorage.setItem("openclaw.docs.release-seen", version);
+    localStorage.setItem("demiurge.docs.release-seen", version);
     window.releaseStorageAccesses = [];
     for (const method of ["getItem", "setItem", "removeItem"]) {
       const original = Storage.prototype[method];
       Storage.prototype[method] = function(key, ...args) {
-        if (key === "openclaw.docs.release-seen") window.releaseStorageAccesses.push(method);
+        if (key === "demiurge.docs.release-seen") window.releaseStorageAccesses.push(method);
         return original.call(this, key, ...args);
       };
     }
@@ -129,24 +129,24 @@ test("release announcements stay unchanged after visits and reloads without read
 });
 
 test("the latest stable English page drives the version and approved summary", () => {
-  const page = (version, extras = {}) => ({ locale: "en", slug: `releases/${version}`, summary: `Summary ${version}`, ...extras });
-  const latest = page("2099.10.1");
-  const pages = [page("2099.9.9"), page("2100.1.1-beta.1"), latest,
-    page("2101.1.1", { hidden: true }), page("2102.1.1", { locale: "fr" }),
-    page("2103.1.1", { meta: { status: "draft" } }), page("2104.1.1", { meta: { beta: true } }),
-    page("2099.9.20"), page("index")];
-  assert.deepEqual(latestReleaseAnnouncement(pages), { page: latest, version: "2099.10.1", summary: latest.summary });
-  assert.equal(latestReleaseAnnouncement([page("2100.1.1-beta.1")]), null);
+  const page = (version, extras = {}) => ({ locale: "en", slug: `releases/v${version}`, summary: `Summary ${version}`, ...extras });
+  const latest = page("99.10.1");
+  const pages = [page("99.9.9"), page("100.1.1-beta.1"), latest,
+    page("101.1.1", { hidden: true }), page("102.1.1", { locale: "zh-TW" }),
+    page("103.1.1", { meta: { status: "draft" } }), page("104.1.1", { meta: { beta: true } }),
+    page("99.9.20"), page("index")];
+  assert.deepEqual(latestReleaseAnnouncement(pages), { page: latest, version: "99.10.1", summary: latest.summary });
+  assert.equal(latestReleaseAnnouncement([page("100.1.1-beta.1")]), null);
 });
 
 test("syncing a newer release updates the home strip and sidebar without a code edit", t => {
   const f = releaseFixture(t);
-  const newerVersion = "2099.10.1";
-  const newerRoute = `releases/${newerVersion}`;
+  const newerVersion = "99.10.1";
+  const newerRoute = `releases/v${newerVersion}`;
   write(f.root, `docs/${newerRoute}.md`, `---\nsummary: The approved newer summary.\n---\n# v${newerVersion}\n`);
-  write(f.root, "docs/releases/2100.1.1.md", "---\nhidden: true\n---\n# Hidden release\n");
-  write(f.root, "docs/releases/2101.1.1.md", "---\nstatus: draft\n---\n# Draft release\n");
-  write(f.root, "docs/releases/2102.1.1.md", "---\nbeta: true\n---\n# Beta release\n");
+  write(f.root, "docs/releases/v100.1.1.md", "---\nhidden: true\n---\n# Hidden release\n");
+  write(f.root, "docs/releases/v101.1.1.md", "---\nstatus: draft\n---\n# Draft release\n");
+  write(f.root, "docs/releases/v102.1.1.md", "---\nbeta: true\n---\n# Beta release\n");
   const config = JSON.parse(fs.readFileSync(path.join(f.root, "docs/docs.json"), "utf8"));
   config.navigation.languages[0].tabs[1].groups[0].pages.unshift(newerRoute);
   write(f.root, "docs/docs.json", JSON.stringify(config));
@@ -155,9 +155,9 @@ test("syncing a newer release updates the home strip and sidebar without a code 
   const html = fs.readFileSync(path.join(f.site, "index.html"), "utf8");
   const strip = all(html, node => node.attribs.class === "release-strip")[0];
   assert.equal(strip.attribs.href, `${base}/${newerRoute}`);
-  assert.match(DomUtils.textContent(strip), /v2099\.10\.1.*The approved newer summary\./);
+  assert.match(DomUtils.textContent(strip), /v99\.10\.1.*The approved newer summary\./);
   const badge = all(html, node => node.attribs.class === "release-nav-version")[0];
-  assert.match(DomUtils.textContent(badge), /v2099\.10\.1/);
+  assert.match(DomUtils.textContent(badge), /v99\.10\.1/);
   const latestLinks = all(html, node => node.name === "a" && node.attribs.class?.startsWith("nav-link")
     && DomUtils.textContent(node).includes("Latest"));
   assert.deepEqual(latestLinks.map(node => node.attribs.href), [`${base}/${newerRoute}`]);

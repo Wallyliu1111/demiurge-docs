@@ -12,7 +12,7 @@ This hidden page exercises the docs shell renderer. It is not linked from naviga
 
 ## Text and inline code
 
-OpenClaw docs use compact developer prose with **strong emphasis**, [inline links](/start/getting-started), inline code such as \`openclaw onboard\`, and <Tooltip tip="JSON5 supports comments and trailing commas">**tooltip text**</Tooltip>.
+Demiurge docs use compact developer prose with **strong emphasis**, [inline links](/start/getting-started), inline code such as \`demiurge onboard\`, and <Tooltip tip="JSON5 supports comments and trailing commas">**tooltip text**</Tooltip>.
 
 Feature labels stay inline: <Badge color="orange">Beta</Badge> <Badge color="green">Stable</Badge>
 
@@ -80,8 +80,8 @@ type GatewayMode = "local" | "remote";
 
 export async function restartGateway(mode: GatewayMode) {
   const command = mode === "remote"
-    ? "openclaw gateway restart --remote"
-    : "openclaw gateway restart";
+    ? "demiurge gateway restart --remote"
+    : "demiurge gateway restart";
 
   const result = await run(command, { timeoutMs: 30_000 });
   if (!result.ok) throw new Error(result.stderr);
@@ -95,46 +95,46 @@ export async function restartGateway(mode: GatewayMode) {
 \`\`\`
 
 \`\`\`bash expandable
-openclaw status --deep
-openclaw gateway inspect --json
-openclaw channels list
-openclaw channels test telegram
-openclaw channels test slack
-openclaw models list
-openclaw models test openai
-openclaw models test anthropic
-openclaw plugins list
-openclaw plugins doctor
-openclaw skills list
-openclaw skills validate
-openclaw config get gateway.publicBaseUrl
-openclaw config get gateway.heartbeatSeconds
-openclaw config get channels.telegram.enabled
-openclaw config get channels.telegram.groupPolicy
-openclaw config get channels.slack.enabled
-openclaw config get channels.slack.socketMode
-openclaw logs tail gateway
-openclaw logs tail channels
-openclaw gateway restart
-openclaw gateway health
-openclaw gateway doctor
-openclaw status --deep
+demiurge status --deep
+demiurge gateway inspect --json
+demiurge channels list
+demiurge channels test telegram
+demiurge channels test slack
+demiurge models list
+demiurge models test openai
+demiurge models test anthropic
+demiurge plugins list
+demiurge plugins doctor
+demiurge skills list
+demiurge skills validate
+demiurge config get gateway.publicBaseUrl
+demiurge config get gateway.heartbeatSeconds
+demiurge config get channels.telegram.enabled
+demiurge config get channels.telegram.groupPolicy
+demiurge config get channels.slack.enabled
+demiurge config get channels.slack.socketMode
+demiurge logs tail gateway
+demiurge logs tail channels
+demiurge gateway restart
+demiurge gateway health
+demiurge gateway doctor
+demiurge status --deep
 \`\`\`
 
 <CodeGroup>
 
-\`\`\`sh scripts/setup-openclaw.sh
+\`\`\`sh scripts/setup-demiurge.sh
 #!/usr/bin/env bash
 set -euo pipefail
 
-openclaw status --deep
-openclaw gateway restart
+demiurge status --deep
+demiurge gateway restart
 
-curl -fsSL https://docs.openclaw.ai/llms.txt \\
+curl -fsSL https://docs.taiwansi.org/llms.txt \\
   | sed -n '1,16p'
 \`\`\`
 
-\`\`\`json5 openclaw.json5 validate=false
+\`\`\`json5 demiurge.json5 validate=false
 {
   // Keep the docs fixture close to real Gateway config.
   "channels": {
@@ -154,14 +154,14 @@ curl -fsSL https://docs.openclaw.ai/llms.txt \\
 </CodeGroup>
 
 <Prompt title="Agent prompt">
-Summarize the active OpenClaw Gateway health and include the exact command that proves it.
+Summarize the active Demiurge Gateway health and include the exact command that proves it.
 </Prompt>
 
 ## Cards
 
 <CardGroup cols={3}>
   <Card title="Get started" href="/start/getting-started" icon="rocket">
-    Install OpenClaw, run onboarding, and read SKILL.md without implicit links.
+    Install Demiurge, run onboarding, and read SKILL.md without implicit links.
   </Card>
   <Card title="Gateway config" href="/gateway/configuration" icon="gear">
     Configure auth, channels, models, and runtime defaults.
@@ -269,7 +269,7 @@ Panels hold short reusable docs fragments without looking like alerts.
 Use lead text for blog posts, release writeups, and opinionated setup guides where the opening paragraph needs more presence than normal body copy.
 </Lead>
 
-<PullQuote cite="OpenClaw docs editorial rule">
+<PullQuote cite="Demiurge docs editorial rule">
 Show the operational consequence, not just the feature name.
 </PullQuote>
 
@@ -315,11 +315,11 @@ Use a CTA when a long-form article has one obvious next action. Keep it specific
 ## Steps
 
 <Steps>
-  <Step title="Install OpenClaw">
+  <Step title="Install Demiurge">
     Run the installer and verify Node is available.
 
     \`\`\`sh
-    curl -fsSL https://openclaw.ai/install.sh | bash
+    curl -fsSL https://taiwansi.org/demiurge/install.sh | bash
     \`\`\`
 
     Continue with the next command only after the installer exits cleanly.
@@ -337,12 +337,12 @@ Use a CTA when a long-form article has one obvious next action. Keep it specific
 <Tabs>
   <Tab title="macOS / Linux">
     \`\`\`sh
-    openclaw onboard
+    demiurge onboard
     \`\`\`
   </Tab>
   <Tab title="Windows">
     \`\`\`powershell
-    openclaw.exe onboard
+    demiurge.exe onboard
     \`\`\`
   </Tab>
 </Tabs>
@@ -403,7 +403,7 @@ Response fields use the same dense reference layout.
 sequenceDiagram
   participant User
   participant Gateway
-  User->>Gateway: openclaw status
+  User->>Gateway: demiurge status
   Gateway-->>User: healthy
 </Mermaid>
 
@@ -426,8 +426,8 @@ flowchart LR
 
 ## Frame
 
-<Frame caption="OpenClaw docs frame">
-  ![OpenClaw pixel lobster](/assets/pixel-lobster.svg)
+<Frame caption="Demiurge docs frame">
+  ![Demiurge logo](/assets/logo.png)
 </Frame>
 
 ## Table

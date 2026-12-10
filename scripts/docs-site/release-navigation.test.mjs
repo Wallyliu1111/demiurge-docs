@@ -24,8 +24,8 @@ test("release months preserve every source link and order without mutating navig
 });
 
 test("overview defaults to the newest source month and labels follow the page locale", () => {
-  const grouped = releaseNavigationEntries(entries, "fr", "releases/index");
-  assert.equal(grouped[1].group, "novembre 2026");
+  const grouped = releaseNavigationEntries(entries, "zh-TW", "releases/index");
+  assert.equal(grouped[1].group, "2026年11月");
   assert.deepEqual(grouped.filter(entry => entry.defaultOpen).map(entry => entry.releaseMonth), ["2026-11"]);
 });
 
@@ -56,10 +56,10 @@ test("patch badges require a release-owned introduction rather than version gues
     page("releases/2026.11.1", "This patch release adds no new features."),
     page("releases/2026.10.10", "New features.\n\n## History\nThis is a patch release with no new features."),
     page("guide", "This is a patch release with no new features."),
-    page("releases/2026.11.2", "This is a patch release with no new features.", "fr"),
-    { ...page("releases/2026.10.2", "Fixes for updates."), description: "OpenClaw v2026.10.2 patch release notes" },
+    page("releases/2026.11.2", "This is a patch release with no new features.", "zh-TW"),
+    { ...page("releases/2026.10.2", "Fixes for updates."), description: "Demiurge v2026.10.2 patch release notes" },
   ])], ["releases/2026.11.3", "releases/2026.11.1", "releases/2026.10.2"]);
-  assert.match(patchReleaseBadgeHtml("fr"), />Correctif</);
+  assert.match(patchReleaseBadgeHtml("zh-TW"), />修補</);
   for (const locale of Object.keys(homeStrings)) assert.ok(!patchReleaseBadgeHtml(locale).includes("undefined"));
 });
 
@@ -94,7 +94,6 @@ test("responsive release disclosures reveal the selected month on direct and PJA
     assert.equal(await months.count(), 4);
     assert.equal(await page.locator('.sidebar a[href="/releases/2026.10.1"] .release-patch-badge').textContent(), "Patch");
     assert.equal(await page.locator('.sidebar a[href="/releases/2026.10.10"] .release-patch-badge').count(), 0);
-    assert.equal(await page.locator('.sidebar a[href="/releases/2026.11.3"] .release-entry-badge').count(), 1);
     assert.deepEqual(await months.evaluateAll(nodes => nodes.map(node => node.open)), [false, true, false, false]);
     assert.equal(await page.locator('.nav-link.active[href="/releases/2026.10.1"]').isVisible(), true);
     // A month disclosure remains a keyboard-operable native control.
@@ -131,10 +130,10 @@ test("versioned release outlines keep all top-level sections, not nested topics"
   const body = ["# Notes", "## First", ...Array.from({ length: 26 }, (_, i) => `### Topic ${i}`),
     '<details><summary>Sources</summary>', '## Nested source', '</details>',
     ...Array.from({ length: 25 }, (_, i) => `## Group ${i}`)].join("\n\n");
-  const f = fixture(t, [], Object.fromEntries(["releases/2026.11.5", "de/releases/2026.11.5", "releases/2026.8.1/messaging", "releases/index", "guide"].map(route => [`${route}.md`, body])));
-  const built = f.build({ DOCS_SITE_GA4_ENABLED: "1" });
+  const f = fixture(t, [], Object.fromEntries(["releases/2026.11.5", "zh-TW/releases/2026.11.5", "releases/2026.8.1/messaging", "releases/index", "guide"].map(route => [`${route}.md`, body])));
+  const built = f.build();
   assert.equal(built.status, 0, built.stderr);
-  for (const route of ["releases/2026.11.5", "de/releases/2026.11.5", "releases/2026.8.1/messaging", "releases", "guide"]) {
+  for (const route of ["releases/2026.11.5", "zh-TW/releases/2026.11.5", "releases/2026.8.1/messaging", "releases", "guide"]) {
     const html = fs.readFileSync(path.join(f.root, "dist/docs-site", route, "index.html"), "utf8");
     const toc = html.match(/<details class="toc"[\s\S]*?<nav>([\s\S]*?)<\/nav>/)[1];
     const links = [...toc.matchAll(/<a class="toc-l\d" href="#([^"]+)"/g)].map(m => m[1]);
@@ -145,7 +144,6 @@ test("versioned release outlines keep all top-level sections, not nested topics"
       assert.deepEqual(links, ["first", ...Array.from({ length: 25 }, (_, i) => `group-${i}`)]);
       assert.match(html, /id="nested-source"/);
       assert.match(html, /id="topic-0"/);
-      assert.ok(!html.match(/data-analytics-sections="[^"]*group-24/));
     }
   }
 });

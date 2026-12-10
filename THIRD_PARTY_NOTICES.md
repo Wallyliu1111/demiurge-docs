@@ -28,15 +28,42 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Design tokens and component styles
+
+`scripts/docs-site/design/*.css` are adapted from `@openclaw/carapace` 0.6.3 (https://github.com/openclaw/carapace, tag v0.6.3), used under the MIT License below. The colour palette, font stacks and names were changed for Demiurge; no brand images or fonts come with these files.
+
+```text
+MIT License
+
+Copyright (c) 2026 openclaw
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Dependencies
 
-Development dependencies installed by `npm install` (direct and transitive), with the `license` field of each installed package.json. Generated on 2026-12-10 from `node_modules`. Every licence is on the allowed list (MIT, ISC, Apache-2.0, BSD-2/3-Clause, 0BSD, Unlicense, CC0-1.0, BlueOak-1.0.0, OFL-1.1, PSF/Python-2.0). `@openclaw/carapace` (MIT) is a temporary dependency that Task 2 replaces.
+Development dependencies installed by `npm install` (direct and transitive), with the `license` field of each installed package.json. Generated on 2026-12-10 from `node_modules`. Every licence is on the allowed list (MIT, ISC, Apache-2.0, BSD-2/3-Clause, 0BSD, Unlicense, CC0-1.0, BlueOak-1.0.0, OFL-1.1, PSF/Python-2.0).
 
 | Package | Version | Licence |
 |---|---|---|
 | @esbuild/darwin-arm64 | 0.28.2 | MIT |
 | @mdx-js/mdx | 3.1.1 | MIT |
-| @openclaw/carapace | 0.6.3 | MIT |
 | @pagefind/darwin-arm64 | 1.6.0 | MIT |
 | @sindresorhus/slugify | 3.0.1 | MIT |
 | @sindresorhus/transliterate | 2.3.1 | MIT |
@@ -143,8 +170,8 @@ Development dependencies installed by `npm install` (direct and transitive), wit
 | pagefind | 1.6.0 | MIT |
 | parse-entities | 4.0.2 | MIT |
 | pele | 1.13.0 | MIT |
-| playwright | 1.65.2 | Apache-2.0 |
-| playwright-core | 1.65.2 | Apache-2.0 |
+| playwright | 1.65.0 | Apache-2.0 |
+| playwright-core | 1.65.0 | Apache-2.0 |
 | property-information | 7.2.0 | MIT |
 | punycode.js | 2.3.1 | MIT |
 | recma-build-jsx | 1.0.0 | MIT |
@@ -178,4 +205,5 @@ Development dependencies installed by `npm install` (direct and transitive), wit
 
 ## Fonts
 
-`scripts/docs-site/fonts/JetBrainsMono-*.ttf`: JetBrains Mono, SIL Open Font License 1.1 (`JetBrainsMono-LICENSE.txt`).
+- `scripts/docs-site/fonts/Inter-*.woff2`: Inter, Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter), SIL Open Font License 1.1 (`Inter-LICENSE.txt`). The woff2 files come from the `@fontsource/inter` 5.3.1 package (OFL-1.1).
+- `scripts/docs-site/fonts/JetBrainsMono-*.ttf`: JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono), SIL Open Font License 1.1 (`JetBrainsMono-LICENSE.txt`).

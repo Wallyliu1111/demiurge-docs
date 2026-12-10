@@ -96,7 +96,7 @@ test("published headings, compatibility aliases and component IDs match the rend
     "`multi", "{/*retain*/}", "line`", "",
     '{/* <Accordion id="phantom-jsx">', '## Phantom JSX', '[hidden](/absent)', '</Accordion> */}', "",
     '<span id="raw(a)"></span>', "",
-    "```md", '<Accordion id="phantom-fence">', "## Phantom", "[hidden](/absent)", "OPENCLAWVERBATIM0END $&", "{/* retain this comment */}", "</Accordion>", "```", "",
+    "```md", '<Accordion id="phantom-fence">', "## Phantom", "[hidden](/absent)", "DOCSVERBATIM0END $&", "{/* retain this comment */}", "</Accordion>", "```", "",
     '    <a id="phantom-indent" href="/absent"></a>', "",
     '<!-- <Accordion id="phantom-comment"> -->', "",
     '`<Badge id="phantom-inline" />`', "",
@@ -122,7 +122,7 @@ test("published headings, compatibility aliases and component IDs match the rend
     assert.equal(audit.links.includes("/absent"), false);
     assert.equal(await page.getByRole("link", { name: "relative child" }).getAttribute("href"), "/child#part");
     assert.ok(audit.links.includes("/child#part"));
-    assert.ok((await page.locator("pre code").first().textContent()).includes("OPENCLAWVERBATIM0END $&"));
+    assert.ok((await page.locator("pre code").first().textContent()).includes("DOCSVERBATIM0END $&"));
     assert.ok((await page.locator("pre code").first().textContent()).includes("{/* retain this comment */}"));
     assert.equal(await page.locator("p > code").first().textContent(), "inline{/*retain*/}code");
     assert.ok((await page.locator("p > code").allTextContents()).includes("multi {/*retain*/} line"));

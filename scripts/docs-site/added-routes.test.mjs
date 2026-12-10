@@ -7,7 +7,7 @@ import { routesFromAddedDocsPaths } from "./added-routes.mjs";
 const script = fileURLToPath(new URL("./added-routes.mjs", import.meta.url));
 
 const cases = [
-  ["docs/start/why-openclaw.md", "/start/why-openclaw"],
+  ["docs/start/why-demiurge.md", "/start/why-demiurge"],
   ["docs/tools/browser.mdx", "/tools/browser"],
   ["docs/tools/browser/setup.md", "/tools/browser/setup"],
   ["docs/index.md", "/"],
