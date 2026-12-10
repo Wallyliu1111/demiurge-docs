@@ -41,6 +41,8 @@ const required = [
 ];
 if (!shellOnly) required.push(`${pagefindAssetDir}/pagefind.js`);
 for (const rel of required) if (!fs.existsSync(path.join(site, rel))) fail(`missing ${rel}`);
+// Search query aliases must be about Demiurge, not the upstream product's channels and gateway.
+if (/telegram|tdlib|socket mode|\bgateway\b/i.test(fs.readFileSync(path.join(site, "assets/docs-site.js"), "utf8"))) fail("docs-site.js still carries upstream search aliases");
 // The site loads only pagefind.js; the bundled UI files are unused and carry third-party contributor emails.
 for (const name of ["pagefind-ui.js", "pagefind-ui.css", "pagefind-component-ui.js", "pagefind-component-ui.css", "pagefind-modular-ui.js", "pagefind-modular-ui.css"]) {
   if (fs.existsSync(path.join(site, pagefindAssetDir, name))) fail(`unused pagefind UI file shipped: ${name}`);
