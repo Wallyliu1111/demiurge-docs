@@ -25,12 +25,12 @@ const translation = (english, rel) =>
 
 test("reports a page with no translation as missing", (t) => {
   const root = docs(t, { "index.md": "# Home\n", "start/install.md": "# Install\n", "zh-TW/index.md": translation("# Home\n", "index.md") });
-  assert.deepEqual(checkTranslations(root), { missing: ["start/install.md"], stale: [] });
+  assert.deepEqual(checkTranslations(root), { missing: ["start/install.md"], stale: [], orphans: [] });
 });
 
 test("reports a changed English page as stale", (t) => {
   const root = docs(t, { "index.md": "# Home, edited\n", "zh-TW/index.md": translation("# Home\n", "index.md") });
-  assert.deepEqual(checkTranslations(root), { missing: [], stale: ["index.md"] });
+  assert.deepEqual(checkTranslations(root), { missing: [], stale: ["index.md"], orphans: [] });
 });
 
 test("passes when every page has a matching hash", (t) => {
@@ -40,15 +40,20 @@ test("passes when every page has a matching hash", (t) => {
     "zh-TW/index.md": translation("# Home\n", "index.md"),
     "zh-TW/guide/a.mdx": translation("# A\n", "guide/a.mdx"),
   });
-  assert.deepEqual(checkTranslations(root), { missing: [], stale: [] });
+  assert.deepEqual(checkTranslations(root), { missing: [], stale: [], orphans: [] });
 });
 
 test("ignores docs/zh-TW itself as a source", (t) => {
-  const root = docs(t, { "index.md": "# Home\n", "zh-TW/index.md": translation("# Home\n", "index.md"), "zh-TW/extra.md": "# only zh\n" });
-  assert.deepEqual(checkTranslations(root), { missing: [], stale: [] });
+  const root = docs(t, { "index.md": "# Home\n", "zh-TW/index.md": translation("# Home\n", "index.md") });
+  assert.deepEqual(checkTranslations(root), { missing: [], stale: [], orphans: [] });
+});
+
+test("reports a zh-TW page with no English source as an orphan", (t) => {
+  const root = docs(t, { "index.md": "# Home\n", "zh-TW/index.md": translation("# Home\n", "index.md"), "zh-TW/old/page.md": "# only zh\n" });
+  assert.deepEqual(checkTranslations(root), { missing: [], stale: [], orphans: ["old/page.md"] });
 });
 
 test("reports docs.json.zh-Hant as missing when the language is absent", (t) => {
   const root = docs(t, { "index.md": "# Home\n", "zh-TW/index.md": translation("# Home\n", "index.md") }, { json: docsJson(["en"]) });
-  assert.deepEqual(checkTranslations(root), { missing: ["docs.json:zh-Hant"], stale: [] });
+  assert.deepEqual(checkTranslations(root), { missing: ["docs.json:zh-Hant"], stale: [], orphans: [] });
 });

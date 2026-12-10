@@ -23,6 +23,18 @@ function englishSources(docsRoot, dir = "") {
   return result.sort();
 }
 
+function translationPages(docsRoot, dir = translationDir) {
+  const result = [];
+  const base = path.join(docsRoot, dir);
+  if (!fs.existsSync(base)) return result;
+  for (const entry of fs.readdirSync(base, { withFileTypes: true })) {
+    const rel = `${dir}/${entry.name}`;
+    if (entry.isDirectory()) result.push(...translationPages(docsRoot, rel));
+    else if (/\.mdx?$/u.test(entry.name) && !ignoredDocFiles.has(entry.name)) result.push(rel.slice(translationDir.length + 1));
+  }
+  return result.sort();
+}
+
 export function checkTranslations(docsRoot) {
   const missing = [];
   const stale = [];
@@ -39,13 +51,16 @@ export function checkTranslations(docsRoot) {
     const recorded = parseFrontmatter(fs.readFileSync(translated, "utf8")).data["x-i18n"]?.source_hash;
     if (recorded !== sourceHash(english)) stale.push(rel);
   }
-  return { missing, stale };
+  const sources = new Set(englishSources(docsRoot));
+  const orphans = translationPages(docsRoot).filter((rel) => !sources.has(rel));
+  return { missing, stale, orphans };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  const { missing, stale } = checkTranslations(path.resolve(process.argv[2] ?? "docs"));
+  const { missing, stale, orphans } = checkTranslations(path.resolve(process.argv[2] ?? "docs"));
   for (const rel of missing) console.error(`missing zh-TW translation: ${rel}`);
   for (const rel of stale) console.error(`stale zh-TW translation: ${rel}`);
-  if (missing.length || stale.length) process.exit(1);
+  for (const rel of orphans) console.error(`orphan zh-TW translation (no English source): ${rel}`);
+  if (missing.length || stale.length || orphans.length) process.exit(1);
   console.log("i18n check passed");
 }
