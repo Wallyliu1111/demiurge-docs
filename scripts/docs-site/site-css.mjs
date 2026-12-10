@@ -1,7 +1,6 @@
 import fs from "node:fs";
 
 const releaseAnnouncementCss = fs.readFileSync(new URL("./release-announcement.css", import.meta.url), "utf8");
-const maturityCss = fs.readFileSync(new URL("./maturity.css", import.meta.url), "utf8");
 const docsLayoutCss = fs.readFileSync(new URL("./docs-layout.css", import.meta.url), "utf8");
 const siteLayoutCss = fs.readFileSync(new URL("./site-layout.css", import.meta.url), "utf8");
 const designSystemCss = ["tokens.css", "themes.css", "typography.css", "components.css", "themes/product.css"]
@@ -242,7 +241,6 @@ html{scroll-padding-top:calc(var(--sticky-header-h) + 54px)}
    sheet with square corners (border-radius:0 in the <=820px tier), which this
    block would otherwise outrank. */
 @media(min-width:821px){.community-invite.community-invite{border-radius:calc(var(--oc-radius-surface) * var(--oc-corner-radius-scale));corner-shape:superellipse(1.5)}}}
-${maturityCss}
 ${siteLayoutCss}
 ${docsLayoutCss}
 ${releaseAnnouncementCss}
