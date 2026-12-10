@@ -60,12 +60,14 @@ const baseHide=state===null||state.dismissedAtMs!==undefined||floatingBlocked;
 const ownedFocus=card.contains(document.activeElement);card.hidden=Boolean(baseHide);
 const rect=baseHide?null:card.getBoundingClientRect(),sidebar=document.querySelector(".sidebar")?.getBoundingClientRect();
 const overlapsSidebar=rect&&!narrow&&sidebar&&sidebar.left<rect.right&&sidebar.right>rect.left;
+// The floating card stays only where it clears the article column; docked in the narrow drawer it cannot overlap.
+const overlapsArticle=Boolean(rect&&!narrow&&[...document.querySelectorAll(".article > *")].some(el=>{const box=el.getBoundingClientRect();return box.width>0&&box.height>0&&box.left<rect.right&&box.right>rect.left}));
 const floatingTop=rect?rect.top-12:0;
 const room=rect?(narrow?innerHeight-rect.height:overlapsSidebar?floatingTop-sidebar.top-12:floatingTop-(document.querySelector(".site-header")?.getBoundingClientRect().bottom||0)):0;
 // Keep two touch-sized navigation rows below fixed controls, including in the RTL rail.
 const reservesNavigation=narrow||overlapsSidebar;
 const navChrome=reservesNavigation?[...document.querySelectorAll(".sidebar-head,.sidebar-tools,.docs-sidebar-back")].reduce((height,el)=>{const style=getComputedStyle(el);return height+el.getBoundingClientRect().height+parseFloat(style.marginTop)+parseFloat(style.marginBottom)},0):0;
-const hide=Boolean(baseHide||room-navChrome<(reservesNavigation?88:160));card.hidden=hide;
+const hide=Boolean(baseHide||overlapsArticle||room-navChrome<(reservesNavigation?88:160));card.hidden=hide;
 document.body.classList.toggle("has-community-invite",!hide);
 root.style.setProperty("--community-invite-h",hide?"0px":rect.height+"px");
 root.style.setProperty("--sidebar-available-height",!hide&&overlapsSidebar?Math.max(0,room)+"px":"100dvh");
