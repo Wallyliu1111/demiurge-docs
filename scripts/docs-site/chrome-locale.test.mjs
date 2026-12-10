@@ -100,7 +100,7 @@ test("zh-TW aria labels, copy controls and runtime strings are localised; en sta
   assert.match(zh, /<span class="oc-visually-hidden">複製程式碼<\/span>/);
   assert.deepEqual(runtime(zh), {
     copy: "複製", copied: "已複製", copyFailed: "複製失敗", copying: "複製中", copyingEllipsis: "複製中…",
-    searching: "搜尋中…", noResults: "找不到結果", noResultsHint: "試試減少關鍵字，或輸入指令、頻道名稱。",
+    searching: "搜尋中…", noResults: "找不到結果", noResultsHint: "試試減少關鍵字，或輸入 CLI、功能名稱。",
     searchUnavailable: "目前無法搜尋", searchUnavailableHint: "請稍後再試，或使用導覽列瀏覽文件。",
     showMore: "顯示更多", showLess: "顯示較少", expandDiagram: "放大圖表", closeDiagram: "關閉放大圖表",
     expandedDiagram: "放大後的圖表", fitDiagram: "符合視窗大小", diagramError: "無法顯示圖表",
@@ -116,7 +116,7 @@ test("zh-TW aria labels, copy controls and runtime strings are localised; en sta
   assert.equal(ui.searching, "Searching…");
   assert.equal(ui.noResults, "No results found");
   assert.equal(ui.searchUnavailable, "Search is unavailable");
-  assert.equal(ui.noResultsHint, "Try fewer words, a command, or the name of a channel.");
+  assert.equal(ui.noResultsHint, "Try fewer words, or a CLI or feature name.");
 
   const js = fs.readFileSync(path.join(read.site, "assets/docs-site.js"), "utf8");
   assert.doesNotMatch(js, /[\u4e00-\u9fff]/, "bundle stays locale-neutral");
