@@ -706,7 +706,7 @@ function writeLlmsIndex() {
     "",
     config.description ?? "Demiurge documentation.",
     "",
-    "> Use this file as a lightweight map of the Demiurge documentation. Fetch individual pages as Markdown with `.md` URLs or `Accept: text/markdown`.",
+    "> Use this file as a lightweight map of the Demiurge documentation. Fetch individual pages as Markdown by appending `.md` to the page URL.",
     "",
     "## Agent Resources",
     "",
@@ -743,7 +743,7 @@ function writeRobotsTxt() {
   ];
   const lines = [
     "# Demiurge documentation crawler policy",
-    "# Human docs are HTML. Agent-optimized docs are available as Markdown via .md URLs or Accept: text/markdown.",
+    "# Human docs are HTML. Agent-optimized docs are available as Markdown by appending .md to the page URL.",
     "# Agent-optimized docs are available through /llms.txt and page-level Markdown.",
     "",
     "User-agent: *",
