@@ -1,7 +1,6 @@
 import { releaseStripHtml } from "./release-announcement.mjs";
 import { parseDocument, DomUtils } from "htmlparser2";
 import { featuredGuides, communitySection } from "./home-sections.mjs";
-import { channelIcons } from "./channel-icons.mjs";
 import { homeContentHtml } from "./home-content.mjs";
 import { homeStringsForLocale, escapeUiText } from "./home-strings.mjs";
 
@@ -57,7 +56,6 @@ export function homeLayoutHtml(source, icon, release = null, locale = "en") {
 ${releaseStripHtml(release, icon, locale)}
 ${quickLinks ? `<div class="home-quick-links">${slice(quickLinks)}</div>` : ""}
 ${take("quick-start", "home-setup home-reading-section")}
-${channelDirectory(icon, locale)}
 ${featuredGuides(icon, locale)}
 ${take("key-capabilities", "home-directory home-capabilities")}
 <div class="home-about">${take("what-is-openclaw%3F")}${take("how-it-works", "home-architecture home-reading-section")}${introduction}</div>
@@ -90,25 +88,4 @@ function sectionRole(section, locale) {
   if (links.has("http://127.0.0.1:18789/")) return "dashboard";
   if (hasClass("oc-code") && DomUtils.textContent(document).includes("openclaw.json")) return "configuration-(optional)";
   return null;
-}
-
-function channelDirectory(icon, locale) {
-  const [title, description, allChannels] = homeStringsForLocale(locale).channels;
-  const channels = [
-    ["Discord", "discord", "discord", "#8991ff"],
-    ["Telegram", "telegram", "telegram", "#68b6e8"],
-    ["WhatsApp", "whatsapp", "whatsapp", "#70c799"],
-    ["Slack", "slack", "slack", "#c8a1c8"],
-    ["Signal", "signal", "signal", "#9cafdf"],
-    ["iMessage", "imessage", "apple", "#67a9f4"],
-    ["Google Chat", "googlechat", "googlechat", "#75b98a"],
-    ["Microsoft Teams", "msteams", "msteams", "#969bea"],
-    ["Feishu / Lark", "feishu", "feishu", "#72a7ff"],
-    ["Matrix", "matrix", "matrix", "var(--ink)"],
-    ["Mattermost", "mattermost", "mattermost", "#6b9bd6"],
-  ];
-  return `<section class="home-channels" aria-labelledby="connect-a-channel">
-<div class="home-section-heading"><div><h2 id="connect-a-channel">${escapeUiText(title)}</h2><p>${escapeUiText(description)}</p></div></div>
-<div class="home-channel-grid">${channels.map(([label, slug, glyph, color]) => `<a class="home-channel" href="/channels/${slug}"><span class="home-channel-icon" style="--channel-color:${color}">${channelIcons[glyph]}</span><span>${label}</span>${icon("arrow-right")}</a>`).join("")}<a class="home-channel home-channel-more" href="/channels"><span class="home-channel-icon">${icon("grid-2x2")}</span><span>${escapeUiText(allChannels)}</span>${icon("arrow-right")}</a></div>
-</section>`;
 }

@@ -3,7 +3,6 @@ import path from "node:path";
 
 const defaultSourceRepositories = {
   openclaw: "openclaw/openclaw",
-  clawhub: "openclaw/clawhub",
 };
 
 export function readSourceMetadata(root) {
@@ -31,16 +30,6 @@ export function editSourceTargetForPage(page, sourceMetadata = {}) {
   const rel = normalizeDocRel(page?.sourcePath || page?.rel || "");
   if (!rel || rel.startsWith(".") || rel.includes("\0")) return null;
 
-  if (rel === "clawhub/index.md" || rel.startsWith("clawhub/")) {
-    const sourcePath = clawHubSourcePath(rel);
-    if (!sourcePath) return null;
-    return {
-      owner: "clawhub",
-      repository: sourceRepository(sourceMetadata, "clawhub"),
-      path: `docs/${sourcePath}`,
-    };
-  }
-
   return {
     owner: "openclaw",
     repository: sourceRepository(sourceMetadata, "openclaw"),
@@ -53,13 +42,6 @@ function sourceRepository(sourceMetadata, source) {
     sourceMetadata?.sources?.[source]?.repository || (source === "openclaw" ? sourceMetadata?.repository : ""),
     defaultSourceRepositories[source],
   );
-}
-
-function clawHubSourcePath(rel) {
-  const inner = rel.slice("clawhub/".length);
-  if (!inner) return "";
-  if (/^index\.mdx?$/iu.test(inner)) return "clawhub.md";
-  return inner.replace(/\/index\.mdx?$/iu, "/README.md");
 }
 
 function normalizeDocRel(value) {

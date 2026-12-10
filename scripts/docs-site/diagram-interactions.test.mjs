@@ -8,8 +8,10 @@ import { fixture } from "./test-helpers/redirect-fixture.mjs";
 const source = "flowchart LR\n A[\"Chat apps + plugins\"] --> B[Gateway]\n B --> C[\"OpenClaw agent\"]\n B --> D[CLI]\n B --> E[\"Web Control UI\"]\n B --> F[\"macOS app\"]\n B --> G[\"iOS and Android nodes\"]";
 const markdown = "# Diagram interactions\n\n```mermaid\n" + source + "\n```\n\n```mermaid\nflowchart LR\n Broken -->\n```";
 
+// WebKit is only available when its browser is installed (no browser download in this repo setup).
+const webkitMissing = !fs.existsSync(webkit.executablePath()) ? "WebKit browser is not installed" : false;
 for (const [name, engine] of [["Chromium", chromium], ["WebKit", webkit]]) {
-  test(name + " preserves diagram source, error fallback and expansion controls", async t => {
+  test(name + " preserves diagram source, error fallback and expansion controls", { todo: name === "WebKit" ? webkitMissing : false, timeout: 30000 }, async t => {
     const f = fixture(t, [], { "guide.md": markdown });
     fs.symlinkSync(path.resolve("node_modules"), path.join(f.root, "node_modules"), process.platform === "win32" ? "junction" : "dir");
     const built = f.build();

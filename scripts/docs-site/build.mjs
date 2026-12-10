@@ -4,10 +4,8 @@ import { Parser } from "htmlparser2";
 import { latestReleaseAnnouncement, releaseVersionHtml, releaseBadgeHtml } from "./release-announcement.mjs";
 import { homeLayoutHtml } from "./home-layout.mjs";
 import { homeStringsForLocale } from "./home-strings.mjs";
-import { homeHeroArt } from "./home-hero.mjs";
 import { docsQuickNav } from "./docs-navigation.mjs";
 import path from "node:path";
-import { glimmAssetName, glimmEntry, glimmRuntime } from "./glimm-runtime.mjs";
 import { createHash } from "node:crypto";
 import { parseArgs } from "node:util";
 import { resolvePreviewPaths, preparePreviewOutput } from "./preview-paths.mjs";
@@ -17,7 +15,6 @@ import { ignoredDocDirs, ignoredDocFiles, localeFlags, localeLabels, navigationL
 import { walkDocs } from "./document-files.mjs";
 import { siteCss } from "./site-css.mjs";
 import { siteJs } from "./site-js.mjs";
-import { webVitalsAssetName, webVitalsRuntime } from "./web-vitals-runtime.mjs";
 import { peleAssetName, peleEntry, peleRuntime } from "./pele-runtime.mjs";
 import { chromeStringsForLocale } from "./chrome-strings.mjs";
 import { createMarkdownRenderer, renderMdxish, copyControlContent } from "./mdx-ish.mjs";
@@ -25,8 +22,6 @@ import { createRenderCache } from "./render-cache.mjs";
 import { editSourceUrlForPage, frontmatterSourcePath, readSourceMetadata } from "./edit-source.mjs";
 import { elementsFixture } from "./elements-fixture.mjs";
 import { parseFrontmatter } from "../../lib/docs-markdown.mjs";
-import { renderPageOgCards, renderOgPng } from "./og-cards.mjs";
-import { renderDefaultOgSvg } from "./og-card-template.mjs";
 import { activeTabTitle, groupForPage, flattenNavEntries, flattenNav } from "./navigation.mjs";
 import { isVersionedReleasePage, releaseNavigationEntries, patchReleaseSlugs, patchReleaseBadgeHtml } from "./release-navigation.mjs";
 import { resolveRedirects } from "../../lib/docs-redirects.mjs";
@@ -56,9 +51,7 @@ const canonicalOrigin = (process.env.DOCS_SITE_CANONICAL_ORIGIN
   .replace(/\/$/, "");
 const feedbackIssueRepository = normalizeRepository(process.env.DOCS_FEEDBACK_ISSUE_REPO ?? "openclaw/openclaw");
 const supportUrl = "https://community.openclaw.ai/";
-const llmsFullAvailable = process.env.DOCS_SITE_LLMS_FULL_AVAILABLE === "1";
-const ogImagePath = "/og-card.png";
-const chatApiUrl = process.env.DOCS_SITE_CHAT_API_URL ?? "/ask-molty/api/chat";
+const ogImagePath = "/assets/og-card.png";
 const shellCss = siteCss();
 const shellJs = siteJs();
 const defaultShellAssetVersion = createHash("sha256")
@@ -68,12 +61,6 @@ const defaultShellAssetVersion = createHash("sha256")
   .digest("hex")
   .slice(0, 12);
 const shellAssetVersion = process.env.DOCS_SITE_SHELL_ASSET_VERSION ?? defaultShellAssetVersion;
-const defaultOgSvg = renderDefaultOgSvg();
-const defaultOgPng = await renderOgPng(defaultOgSvg);
-const defaultOgVersion = createHash("sha256")
-  .update(defaultOgPng)
-  .digest("hex")
-  .slice(0, 12);
 const previewPagesPerGroup = parseOptionalPositiveInt(
   process.env.DOCS_SITE_PREVIEW_PAGES_PER_GROUP,
   "DOCS_SITE_PREVIEW_PAGES_PER_GROUP",
@@ -127,10 +114,6 @@ if (customOutput) {
   fs.mkdirSync(outDir, { recursive: true });
 }
 copyPublicFiles();
-const pageOgVersions = previewMode ? new Map() : await renderPageOgCards({
-  pages, enNav: navByLocale.get("en") ?? [], outDir,
-  cacheDir: path.join(root, ".cache", "docs-og"), siteName: config.name,
-});
 for (const page of pages) writePage(page);
 if (renderCache) {
   renderCache.prune();
@@ -306,7 +289,7 @@ function writePage(page) {
   const options = { sourceFile: page.file, root: sourceRoot, pageRoute: pageRoute(page) };
   const article = renderCache ? renderCache.render(page.raw, options) : renderArticle(page.raw, options);
   const composed = page.slug === "index" ? homeLayoutHtml(article, icon, announcement ? { ...announcement, href: pageRoute(announcedReleasePage) } : null, page.locale) : article;
-  const html = rewriteInternalUrls(rewriteOfficialDiscordLinks(composed, page.slug), page.locale);
+  const html = rewriteInternalUrls(composed, page.locale);
   const toc = isVersionedReleasePage(page.slug) ? releaseTableOfContents(html) : tableOfContents(html);
   const outPath = path.join(outDir, pageRoute(page).replace(/^\//, ""), "index.html");
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
@@ -314,63 +297,6 @@ function writePage(page) {
   const mdPath = path.join(outDir, pageMarkdownRoute(page).replace(/^\//, ""));
   fs.mkdirSync(path.dirname(mdPath), { recursive: true });
   fs.writeFileSync(mdPath, page.raw, "utf8");
-}
-
-// Rewrite only rendered article anchors, after the article cache, so cached and
-// localized content share the canonical page placement without changing sources.
-function rewriteOfficialDiscordLinks(html, slug) {
-  const placements = new Map([
-    ["help/faq", "docs-help-faq"],
-    ["install/updating", "docs-install-updating"],
-    ["plugins/building-plugins", "docs-plugins-building-plugins"],
-  ]);
-  const placement = placements.get(slug) ?? "docs";
-  const edits = [];
-  const ancestors = [];
-  const parser = new Parser({
-    onopentag(name, attributes) {
-      if (name === "a" && attributes.href && !ancestors.some(tag => ["pre", "code", "script", "style"].includes(tag))) {
-        let url;
-        try { url = new URL(attributes.href); } catch {}
-        const publicUrl = url && ["http:", "https:"].includes(url.protocol) && !url.username && !url.password && !url.port;
-        // Direct queries/fragments may carry event-specific meaning. Keep those,
-        // other communities and service URLs untouched; preserve tagged redirects.
-        const directInvite = publicUrl && !url.search && !url.hash
-          && ((url.hostname === "discord.gg" && /^\/clawd\/?$/.test(url.pathname))
-            || (["discord.com", "discordapp.com"].includes(url.hostname) && /^\/invite\/clawd\/?$/.test(url.pathname)));
-        const taggedInvite = publicUrl && url.hostname === "openclaw.ai" && /^\/discord\/?$/.test(url.pathname);
-        if (directInvite || taggedInvite) {
-          const start = parser.startIndex;
-          const end = parser.endIndex + 1;
-          const opening = html.slice(start, end);
-          let replacedHref = false;
-          let replacedRel = false;
-          const hasNofollow = (attributes.rel ?? "").split(/\s+/).some(token => token.toLowerCase() === "nofollow");
-          const rel = [attributes.rel, "nofollow"].filter(Boolean).join(" ");
-          let replacement = opening.replace(/(\s+)([^\s"'<>/=]+)(?:(\s*=\s*)(?:"[^"]*"|'[^']*'|[^\s>]+))?/g,
-            (attribute, space, name, equals) => {
-              if (directInvite && !replacedHref && name.toLowerCase() === "href") {
-                replacedHref = true;
-                return `${space}${name}${equals}"https://openclaw.ai/discord?from=${placement}"`;
-              }
-              if (!hasNofollow && !replacedRel && name.toLowerCase() === "rel") {
-                replacedRel = true;
-                return `${space}${name}="${escapeAttr(rel)}"`;
-              }
-              return attribute;
-            });
-          if (!hasNofollow && !replacedRel) replacement = replacement.replace(/(\s*\/?>)$/, ` rel="nofollow"$1`);
-          edits.push({ start, end, replacement });
-        }
-      }
-      ancestors.push(name);
-    },
-    onclosetag() { ancestors.pop(); },
-  });
-  parser.write(html);
-  parser.end();
-  for (const { start, end, replacement } of edits.reverse()) html = html.slice(0, start) + replacement + html.slice(end);
-  return html;
 }
 
 function layout({ page, nav, activeTab, html, toc, prev, next }) {
@@ -381,12 +307,7 @@ function layout({ page, nav, activeTab, html, toc, prev, next }) {
   const description = page.summary || config.description || "";
   const ogTitle = page.slug === "index" ? `${config.name} Docs` : `${page.title} · ${config.name}`;
   const canonicalUrl = canonicalOrigin ? `${canonicalOrigin}${pageRoute(page)}` : "";
-  const analyticsEligible = process.env.DOCS_SITE_GA4_ENABLED === "1" && !previewMode && !page.hidden && !basePath && canonicalOrigin === "https://docs.openclaw.ai";
-  const pageOgVersion = page.locale === "en" ? pageOgVersions.get(page.slug) : undefined;
-  const pageOgPath = pageOgVersion
-    ? `/og/${page.slug}.png`
-    : ogImagePath;
-  const ogImageUrl = `${canonicalOrigin ? `${canonicalOrigin}${pageOgPath}` : publicPath(pageOgPath)}?v=${pageOgVersion ?? defaultOgVersion}`;
+  const ogImageUrl = canonicalOrigin ? `${canonicalOrigin}${ogImagePath}` : publicPath(ogImagePath);
   return `<!doctype html>
 <html lang="${lang}" dir="${dir}">
 <head>
@@ -417,14 +338,13 @@ ${canonicalUrl ? `<meta property="og:url" content="${escapeAttr(canonicalUrl)}">
 <link rel="apple-touch-icon" href="${publicPath("/assets/apple-touch-icon.png")}">
 <link rel="preload" href="${publicPath("/assets/fonts/Switzer-Regular.woff2")}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${assetUrl("/assets/docs-site.css")}">
-<script>window.OPENCLAW_DOCS_BASE=${JSON.stringify(basePath)};window.OPENCLAW_DOCS_CHAT_API=${JSON.stringify(chatApiUrl)};document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"</script>
+<script>window.OPENCLAW_DOCS_BASE=${JSON.stringify(basePath)};document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"</script>
 </head>
 <body class="oc-app-surface docs-layout${page.slug === "index" ? " docs-home" : ""}${home ? " docs-home-layout" : ""}">
 ${siteHeader(page)}
 <div class="doc-shell">
 ${sidebar(page, nav, activeTab)}
-<div class="main"${analyticsEligible ? ` data-analytics-path="${escapeAttr(pageRoute(page))}" data-analytics-title="${escapeAttr(title)}" data-analytics-sections="${escapeAttr(JSON.stringify(toc.slice(0, 24).map(item => item.id)))}"` : ""}>
-${homeHeroArt}
+<div class="main">
 <div class="page-intro"></div>
 ${tocHtml(toc, page.locale)}
 <main class="article" id="main">
@@ -444,9 +364,8 @@ ${pager(prev, next)}
 </div>
 </div>
 ${communityInvite(page.locale)}
-${siteFooter(analyticsEligible)}
+${siteFooter()}
 ${searchModal()}
-${page.hidden ? "" : chatWidget()}
 <script type="module" src="${assetUrl("/assets/docs-site.js")}"></script>
 </body>
 </html>`;
@@ -471,7 +390,7 @@ function siteHeader(page) {
 </header>`;
 }
 
-function siteFooter(analyticsEligible = false) {
+function siteFooter() {
   const home = { locale: "en", slug: "index", title: "Docs" };
   const socials = [
     ["X", "https://x.com/openclaw", "x-social"],
@@ -778,17 +697,13 @@ function raiseIssueUrl(page) {
 }
 
 function searchModal() {
-  const avatar = chatAvatarAssets();
   const suggestions = [
     { label: "Install OpenClaw", query: "install" },
     { label: "Connect Telegram", query: "telegram" },
     { label: "Troubleshoot the Gateway", query: "gateway troubleshooting" },
     { label: "Build a plugin", query: "plugins" },
   ];
-  const molty = chatApiUrl
-    ? `<button class="search-molty" type="button" data-search-molty><img src="${avatar.staticPath}" alt=""><span><span data-search-molty-prefix>Ask Molty</span> <strong data-search-molty-term hidden></strong></span><span class="search-molty-shortcut" aria-hidden="true">${icon("command")}${icon("corner-down-left")}</span></button>`
-    : "";
-  return `<div class="search-modal"><div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation"><div class="search-head">${icon("search")}<input data-search-input placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="docs-search-results"><button class="search-clear" type="button" data-search-clear aria-label="Clear search" title="Clear search" hidden>${icon("x")}</button><button class="search-close" type="button" data-search-close aria-label="Close search" title="Close search (Escape)"><span class="search-close-key">Esc</span><span class="search-close-label">Cancel</span></button></div><div class="search-hints"><p id="docs-search-suggestions-label">Suggested searches</p><div class="search-suggestions" id="docs-search-suggestions" role="listbox" aria-labelledby="docs-search-suggestions-label">${suggestions.map(({ label, query }, index) => `<button type="button" role="option" tabindex="-1" aria-selected="false" id="docs-search-suggestion-${index}" data-search-suggestion="${escapeAttr(query)}">${icon("search")}<span>${escapeHtml(label)}</span>${icon("corner-down-left")}</button>`).join("")}</div></div><div class="search-results" id="docs-search-results" data-search-results role="listbox" aria-label="Search results"></div>${molty}</div></div>`;
+  return `<div class="search-modal"><div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation"><div class="search-head">${icon("search")}<input data-search-input placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="docs-search-results"><button class="search-clear" type="button" data-search-clear aria-label="Clear search" title="Clear search" hidden>${icon("x")}</button><button class="search-close" type="button" data-search-close aria-label="Close search" title="Close search (Escape)"><span class="search-close-key">Esc</span><span class="search-close-label">Cancel</span></button></div><div class="search-hints"><p id="docs-search-suggestions-label">Suggested searches</p><div class="search-suggestions" id="docs-search-suggestions" role="listbox" aria-labelledby="docs-search-suggestions-label">${suggestions.map(({ label, query }, index) => `<button type="button" role="option" tabindex="-1" aria-selected="false" id="docs-search-suggestion-${index}" data-search-suggestion="${escapeAttr(query)}">${icon("search")}<span>${escapeHtml(label)}</span>${icon("corner-down-left")}</button>`).join("")}</div></div><div class="search-results" id="docs-search-results" data-search-results role="listbox" aria-label="Search results"></div></div></div>`;
 }
 
 function writeLlmsIndex() {
@@ -809,9 +724,6 @@ function writeLlmsIndex() {
     "## Documentation Index",
     "",
   ];
-  if (llmsFullAvailable) {
-    lines.splice(8, 0, `- [Full documentation corpus](${origin}/llms-full.txt): Nightly full-site Markdown corpus for LLM context.`);
-  }
   for (const page of englishDocsPages()) {
     const summary = page.summary ? `: ${stripMdxForLlms(page.summary).replace(/\s+/g, " ").trim()}` : "";
     lines.push(`- [${page.title}](${origin}${pageRoute(page)})${summary}`);
@@ -839,26 +751,21 @@ function writeRobotsTxt() {
   const lines = [
     "# OpenClaw documentation crawler policy",
     "# Human docs are HTML. Agent-optimized docs are available as Markdown via .md URLs or Accept: text/markdown.",
-    llmsFullAvailable
-      ? "# Agent-optimized docs are available through /llms.txt, page-level Markdown, and the nightly /llms-full.txt corpus."
-      : "# Agent-optimized docs are available through /llms.txt and page-level Markdown.",
+    "# Agent-optimized docs are available through /llms.txt and page-level Markdown.",
     "",
     "User-agent: *",
     "Allow: /",
     "Disallow: /__elements",
-    "Disallow: /ask-molty/api/",
     "",
   ];
   for (const agent of botAgents) {
     lines.push(`User-agent: ${agent}`);
     lines.push("Allow: /");
     lines.push("Disallow: /__elements");
-    lines.push("Disallow: /ask-molty/api/");
     lines.push("");
   }
   lines.push(`Sitemap: ${origin}/sitemap.xml`);
   lines.push(`LLMS: ${origin}/llms.txt`);
-  if (llmsFullAvailable) lines.push(`LLMS-Full: ${origin}/llms-full.txt`);
   lines.push("");
   fs.writeFileSync(path.join(outDir, "robots.txt"), lines.join("\n"), "utf8");
 }
@@ -885,36 +792,6 @@ function englishDocsPages() {
 
 function docsOrigin() {
   return (canonicalOrigin || "https://docs.openclaw.ai").replace(/\/$/, "");
-}
-
-function chatAvatarAssets() {
-  const staticPath = fs.existsSync(path.join(shellPublicAssetsDir, "molty-avatar.png"))
-    ? "/assets/molty-avatar.png"
-    : fs.existsSync(path.join(docsDir, "assets", "molty-avatar.png"))
-    ? "/assets/molty-avatar.png"
-    : "/assets/pixel-lobster.svg";
-  const hoverPath = fs.existsSync(path.join(shellPublicAssetsDir, "molty-avatar-hover.gif"))
-    ? "/assets/molty-avatar-hover.gif"
-    : fs.existsSync(path.join(docsDir, "assets", "molty-avatar-hover.gif"))
-    ? "/assets/molty-avatar-hover.gif"
-    : staticPath;
-  return { staticPath: publicPath(staticPath), hoverPath: publicPath(hoverPath) };
-}
-
-function chatWidget() {
-  if (!chatApiUrl) return "";
-  const avatar = chatAvatarAssets();
-  return `<section class="docs-chat" data-docs-chat aria-label="OpenClaw docs assistant">
-<button class="docs-chat-launcher" type="button" data-chat-toggle aria-expanded="false" aria-controls="docs-chat-panel"><img class="docs-chat-avatar" src="${avatar.staticPath}" data-static-src="${avatar.staticPath}" data-hover-src="${avatar.hoverPath}" alt=""><span>Ask Molty</span></button>
-<div class="docs-chat-panel" id="docs-chat-panel" data-chat-panel role="dialog" aria-modal="false" aria-labelledby="docs-chat-title" aria-hidden="true" inert>
-<header class="docs-chat-head"><div class="docs-chat-title"><img class="docs-chat-avatar" src="${avatar.staticPath}" data-static-src="${avatar.staticPath}" data-hover-src="${avatar.hoverPath}" alt=""><h2 id="docs-chat-title">Molty</h2></div><div class="docs-chat-actions"><button class="docs-chat-icon docs-chat-maximize" type="button" data-chat-maximize aria-label="Expand" aria-pressed="false">${icon("maximize-2")}</button><button class="docs-chat-icon docs-chat-copy" type="button" data-chat-copy aria-label="Copy chat" hidden>${icon("copy")}</button><button class="docs-chat-icon docs-chat-retry" type="button" data-chat-retry aria-label="Reload last answer" hidden disabled>${icon("refresh-cw")}</button><button class="docs-chat-icon docs-chat-clear" type="button" data-chat-clear aria-label="Clear chat" hidden>${icon("trash")}</button><button class="docs-chat-icon docs-chat-minimize" type="button" data-chat-minimize aria-label="Minimize">${icon("minus")}</button></div></header>
-<div class="docs-chat-auth" data-chat-auth hidden></div>
-<div class="docs-chat-log" data-chat-log aria-live="polite">
-<div class="docs-chat-empty">Responses are generated using AI and may contain mistakes.</div>
-</div>
-<form class="docs-chat-form" id="docs-assistant-form" data-chat-form><textarea data-chat-input rows="2" maxlength="2000" placeholder="Ask a question..."></textarea><button type="submit" data-chat-submit aria-label="Send">${icon("send")}</button></form>
-</div>
-</section>`;
 }
 
 function writeRedirects() {
@@ -949,15 +826,9 @@ function writeStaticAssets() {
   copyDir(path.join(siteAssetsDir, "fonts"), path.join(assetsDir, "fonts"));
   fs.writeFileSync(path.join(assetsDir, "docs-site.css"), shellCss, "utf8");
   fs.writeFileSync(path.join(assetsDir, "docs-site.js"), shellJs, "utf8");
-  fs.writeFileSync(path.join(assetsDir, webVitalsAssetName), webVitalsRuntime, "utf8");
-  const glimmDir = path.dirname(glimmEntry);
-  fs.writeFileSync(path.join(assetsDir, glimmAssetName), glimmRuntime, "utf8");
-  fs.copyFileSync(path.join(glimmDir, "..", "LICENSE"), path.join(assetsDir, "glimm-LICENSE.txt"));
   fs.writeFileSync(path.join(assetsDir, peleAssetName), peleRuntime, "utf8");
   fs.copyFileSync(path.join(path.dirname(peleEntry), "..", "LICENSE"), path.join(assetsDir, "pele-LICENSE.txt"));
   fs.writeFileSync(path.join(outDir, ".nojekyll"), "", "utf8");
-  fs.writeFileSync(path.join(outDir, "og-card.png"), defaultOgPng);
-  fs.writeFileSync(path.join(outDir, "og-card.svg"), defaultOgSvg);
   if (process.env.DOCS_SITE_CNAME) {
     fs.writeFileSync(path.join(outDir, "CNAME"), `${process.env.DOCS_SITE_CNAME}\n`, "utf8");
   }

@@ -7,10 +7,10 @@ DOCS_URL := http://$(DOCS_HOST):$(DOCS_PORT)
 .PHONY: docs-build docs-build-shell docs-build-preview docs-smoke docs-smoke-shell docs-check docs-check-shell docs-serve docs-elements docs-elements-open docs-health
 
 docs-build:
-	npm run docs:build:r2
+	npm run docs:build
 
 docs-build-shell:
-	npm run docs:build:r2:shell
+	npm run docs:build:shell
 
 docs-build-preview:
 	npm run docs:build:preview
