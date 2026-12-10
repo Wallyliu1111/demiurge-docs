@@ -10,13 +10,10 @@ x-i18n:
     - "# Demiurge"
     - "## What is Demiurge?"
     - "## What you need"
-  source_hash: 54287e09b089d93da2a66b40a9e0191daeba3eb29797e47ae0f98ac11e36200e
+  source_hash: 79af33fa56e2fbf902100f43e9fbb7bc6de23d15b80d75273b765b5f96ecfd05
 ---
 
 # Demiurge
-
-**不同的 AI，同一個專案，同一個團隊。**<br />
-pstack 自動化的最佳實踐。
 
 ![Demiurge 總覽：六個代理用五種 CLI：Claude Code、Codex、Antigravity、Hermes 和 pi](/images/screenshot.png)
 

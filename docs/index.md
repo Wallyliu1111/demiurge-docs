@@ -8,9 +8,6 @@ read_when:
 
 # Demiurge
 
-**Different AIs. One project. One team.**<br />
-The best practice for pstack automation.
-
 ![Demiurge: the overview lists six agents on five CLIs: Claude Code, Codex, Antigravity, Hermes and pi](/images/screenshot.png)
 
 <Columns>
