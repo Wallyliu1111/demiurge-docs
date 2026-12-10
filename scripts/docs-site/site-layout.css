@@ -341,7 +341,7 @@ body.has-community-invite .sidebar { max-height: min(calc(100dvh - var(--header-
 
 /* Logo marks: the logo is a square image without transparency, so round its corners. */
 .docs-layout .brand img { border-radius: 22%; }
-.community-invite__header { position: relative; display: grid; place-items: center; background: linear-gradient(135deg, #be945e, #4a3410); }
+.community-invite__header { position: relative; display: grid; place-items: center; background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 40%, #000)); }
 .community-invite__logo { width: 72px; height: 72px; border-radius: 16px; box-shadow: 0 6px 18px rgb(0 0 0 / 35%); }
-.home-discord-art { display: grid; place-items: center; background: linear-gradient(135deg, #be945e, #3a2a10); }
+.home-discord-art { display: grid; place-items: center; background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 32%, #000)); }
 .docs-layout .home-discord-art img { position: static; width: 96px; height: 96px; border-radius: 20px; object-fit: contain; box-shadow: 0 6px 18px rgb(0 0 0 / 35%); }
