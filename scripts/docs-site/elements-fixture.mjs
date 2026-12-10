@@ -12,7 +12,7 @@ This hidden page exercises the docs shell renderer. It is not linked from naviga
 
 ## Text and inline code
 
-Demiurge docs use compact developer prose with **strong emphasis**, [inline links](/start/getting-started), inline code such as \`demiurge onboard\`, and <Tooltip tip="JSON5 supports comments and trailing commas">**tooltip text**</Tooltip>.
+Demiurge docs use compact developer prose with **strong emphasis**, [inline links](/start/install), inline code such as \`claude --version\`, and <Tooltip tip="A flow is a plan the Project Agent runs stage by stage">**tooltip text**</Tooltip>.
 
 Feature labels stay inline: <Badge color="orange">Beta</Badge> <Badge color="green">Stable</Badge>
 
@@ -50,7 +50,7 @@ Use notes for extra constraints that matter but are not urgent.
 </Note>
 
 <Warning>
-Use warnings for mistakes that can break auth, leak secrets, or leave a Gateway unreachable.
+Use warnings for mistakes that can break auth, leak secrets, or leave an agent stuck on a login screen.
 </Warning>
 
 <Check>
@@ -58,7 +58,7 @@ Use check callouts to confirm a successful state after setup.
 </Check>
 
 <Say>
-Use say callouts for exact text a reader can send to an agent or channel.
+Use say callouts for exact text a reader can send to an agent.
 </Say>
 
 <Banner>
@@ -76,77 +76,75 @@ Use updates for recent behavior changes that matter to returning readers.
 \`\`\`
 
 \`\`\`ts scripts/docs-site/example.ts lines {4,10} focus=3-11
-type GatewayMode = "local" | "remote";
+type FlowMode = "plan" | "run";
 
-export async function restartGateway(mode: GatewayMode) {
-  const command = mode === "remote"
-    ? "demiurge gateway restart --remote"
-    : "demiurge gateway restart";
+export async function startFlow(mode: FlowMode) {
+  const command = mode === "run"
+    ? "codex exec --json"
+    : "claude --print";
 
   const result = await run(command, { timeoutMs: 30_000 });
   if (!result.ok) throw new Error(result.stderr);
 
   return {
     mode,
-    status: "restarted",
+    status: "started",
     checkedAt: new Date().toISOString(),
   };
 }
 \`\`\`
 
 \`\`\`bash expandable
-demiurge status --deep
-demiurge gateway inspect --json
-demiurge channels list
-demiurge channels test telegram
-demiurge channels test slack
-demiurge models list
-demiurge models test openai
-demiurge models test anthropic
-demiurge plugins list
-demiurge plugins doctor
-demiurge skills list
-demiurge skills validate
-demiurge config get gateway.publicBaseUrl
-demiurge config get gateway.heartbeatSeconds
-demiurge config get channels.telegram.enabled
-demiurge config get channels.telegram.groupPolicy
-demiurge config get channels.slack.enabled
-demiurge config get channels.slack.socketMode
-demiurge logs tail gateway
-demiurge logs tail channels
-demiurge gateway restart
-demiurge gateway health
-demiurge gateway doctor
-demiurge status --deep
+claude --version
+codex --version
+pi --version
+hermes --version
+git status --short
+git log --oneline -5
+git diff --stat
+git branch --show-current
+git worktree list
+git stash list
+npm test
+npm run typecheck
+npm run build
+ls flows
+ls agents
+cat flows/release-notes.md
+cat agents/project-agent.md
+tail -n 50 logs/flow.log
+tail -n 50 logs/agent.log
+git status --short
+git log --oneline -5
+git diff --stat
 \`\`\`
 
 <CodeGroup>
 
-\`\`\`sh scripts/setup-demiurge.sh
+\`\`\`sh scripts/check-clis.sh
 #!/usr/bin/env bash
 set -euo pipefail
 
-demiurge status --deep
-demiurge gateway restart
+claude --version
+git status --short
 
 curl -fsSL https://docs.taiwansi.org/llms.txt \\
   | sed -n '1,16p'
 \`\`\`
 
-\`\`\`json5 demiurge.json5 validate=false
+\`\`\`json5 agents.json5 validate=false
 {
-  // Keep the docs fixture close to real Gateway config.
-  "channels": {
-    "telegram": {
+  // Keep the docs fixture close to a real agent roster.
+  "agents": {
+    "project-agent": {
       "enabled": true,
-      "groupPolicy": "allowlist",
-      "requireMention": true,
+      "cli": "claude-code",
+      "needsYou": true,
     }
   },
-  "gateway": {
-    "publicBaseUrl": "https://gateway.example.com",
-    "heartbeatSeconds": 30,
+  "flow": {
+    "stages": ["plan", "build", "review"],
+    "timeoutSeconds": 30,
   }
 }
 \`\`\`
@@ -154,29 +152,29 @@ curl -fsSL https://docs.taiwansi.org/llms.txt \\
 </CodeGroup>
 
 <Prompt title="Agent prompt">
-Summarize the active Demiurge Gateway health and include the exact command that proves it.
+Summarize the state of the current flow and include the exact command that proves it.
 </Prompt>
 
 ## Cards
 
 <CardGroup cols={3}>
-  <Card title="Get started" href="/start/getting-started" icon="rocket">
-    Install Demiurge, run onboarding, and read SKILL.md without implicit links.
+  <Card title="Get started" href="/start/install" icon="rocket">
+    Install Demiurge, sign in, and open your first project without implicit links.
   </Card>
-  <Card title="Gateway config" href="/gateway/configuration" icon="gear">
-    Configure auth, channels, models, and runtime defaults.
+  <Card title="Flows" href="/concepts/flows" icon="gear">
+    Plan the work in stages, hand each stage to an agent, and review the result.
   </Card>
   <Card title="Troubleshooting" href="/help/troubleshooting" icon="wrench">
-    Diagnose startup, auth, channel, and provider issues.
+    Diagnose startup, sign-in, agent, and CLI issues.
   </Card>
-  <Card title="Plugin SDK" href="/plugins/sdk-overview" icon="book">
-    Build plugin surfaces using the public SDK contracts.
+  <Card title="Agents" href="/concepts/agents" icon="book">
+    See what each agent does and which CLI it runs on.
   </Card>
-  <Card title="Configuration" href="/gateway/configuration" icon="settings">
-    Review production defaults and channel-specific overrides.
+  <Card title="First project" href="/start/first-project" icon="settings">
+    Review the defaults for a new project and the per-agent overrides.
   </Card>
-  <Card title="Remote access" href="/gateway/remote" icon="globe">
-    Expose the Gateway safely when a channel needs inbound webhooks.
+  <Card title="Claude Code" href="/clis/claude-code" icon="globe">
+    Check that the CLI is signed in before an agent needs it.
   </Card>
 </CardGroup>
 
@@ -187,31 +185,31 @@ Summarize the active Demiurge Gateway health and include the exact command that 
 </CardGroup>
 
 <CardGroup cols={2}>
-  <Card title="Two-column A" href="/start/getting-started" icon="layout-dashboard">
+  <Card title="Two-column A" href="/start/install" icon="layout-dashboard">
     A two-column group should not grow into three columns.
   </Card>
-  <Card title="Two-column B" href="/start/getting-started" icon="layout-dashboard">
+  <Card title="Two-column B" href="/start/install" icon="layout-dashboard">
     Keeps paired decision cards aligned on desktop.
   </Card>
-  <Card title="Two-column C" href="/start/getting-started" icon="layout-dashboard">
+  <Card title="Two-column C" href="/start/install" icon="layout-dashboard">
     Wraps to the next row without changing the requested column count.
   </Card>
-  <Card title="Two-column D" href="/start/getting-started" icon="layout-dashboard">
+  <Card title="Two-column D" href="/start/install" icon="layout-dashboard">
     Gives visual smoke enough items to count row geometry.
   </Card>
 </CardGroup>
 
 <CardGroup cols={4}>
-  <Card title="Four-column A" href="/plugins" icon="sparkles">
+  <Card title="Four-column A" href="/concepts/agents" icon="sparkles">
     Compact card.
   </Card>
-  <Card title="Four-column B" href="/plugins" icon="sparkles">
+  <Card title="Four-column B" href="/concepts/agents" icon="sparkles">
     Compact card.
   </Card>
-  <Card title="Four-column C" href="/plugins" icon="sparkles">
+  <Card title="Four-column C" href="/concepts/agents" icon="sparkles">
     Compact card.
   </Card>
-  <Card title="Four-column D" href="/plugins" icon="sparkles">
+  <Card title="Four-column D" href="/concepts/agents" icon="sparkles">
     Compact card.
   </Card>
 </CardGroup>
@@ -223,25 +221,25 @@ This heading verifies cross-page navigation to an encoded fragment identifier.
 ## Columns
 
 <Columns>
-  <Card title="Channel guide" href="/channels" icon="globe">
-    Compare channel setup paths without changing the page rhythm.
+  <Card title="CLI guide" href="/clis/claude-code" icon="globe">
+    Compare CLI setup paths without changing the page rhythm.
   </Card>
-  <Card title="Model guide" href="/models" icon="sparkles">
+  <Card title="Agent guide" href="/concepts/agents" icon="sparkles">
     Keep adjacent cards aligned when content lengths differ.
   </Card>
 </Columns>
 
 <Columns cols={4}>
-  <Card title="Column A" href="/models" icon="settings">
+  <Card title="Column A" href="/concepts/agents" icon="settings">
     Honors explicit Columns attrs too.
   </Card>
-  <Card title="Column B" href="/models" icon="settings">
+  <Card title="Column B" href="/concepts/agents" icon="settings">
     Honors explicit Columns attrs too.
   </Card>
-  <Card title="Column C" href="/models" icon="settings">
+  <Card title="Column C" href="/concepts/agents" icon="settings">
     Honors explicit Columns attrs too.
   </Card>
-  <Card title="Column D" href="/models" icon="settings">
+  <Card title="Column D" href="/concepts/agents" icon="settings">
     Honors explicit Columns attrs too.
   </Card>
 </Columns>
@@ -251,10 +249,10 @@ This heading verifies cross-page navigation to an encoded fragment identifier.
 <Snippet file="./snippet-fixture.md" />
 
 <TileGroup>
-  <Tile title="Release notes" href="/releases" icon="book">
+  <Tile title="Release notes" href="/releases/v0.1.19" icon="book">
     Compact routing links should work without becoming another full card grid.
   </Tile>
-  <Tile title="Gateway ops" href="/gateway" icon="terminal">
+  <Tile title="Flow help" href="/help/troubleshooting" icon="terminal">
     Tiles are useful for dense secondary navigation.
   </Tile>
 </TileGroup>
@@ -283,9 +281,9 @@ Show the operational consequence, not just the feature name.
 
 <Chart type="bar" title="Docs reader paths" subtitle="example fixture" unit="%">
 Install,42
-Channels,28
-Models,18
-Plugins,12
+Flows,28
+Agents,18
+CLIs,12
 </Chart>
 
 <Chart type="line" title="Beta adoption" subtitle="illustrative weekly trend" labels="Mon,Tue,Wed,Thu,Fri" values="12,18,24,31,39" unit="%" />
@@ -294,20 +292,20 @@ Plugins,12
 
 <Chart type="donut" title="Support mix" subtitle="example issue categories">
 Install,31
-Gateway,27
-Channels,24
-Providers,18
+Flows,27
+Agents,24
+CLIs,18
 </Chart>
 
-<CTA title="Build the next plugin guide" eyebrow="Authoring flow" href="/plugins/sdk-overview" label="Open SDK docs" secondaryHref="/tools/skills" secondaryLabel="Review skills">
+<CTA title="Write the next flow guide" eyebrow="Authoring flow" href="/concepts/flows" label="Open flows" secondaryHref="/concepts/agents" secondaryLabel="Review agents">
 Use a CTA when a long-form article has one obvious next action. Keep it specific.
 </CTA>
 
 <CTAGroup>
-  <CTACard title="Release post template" href="/releases" label="Read notes" icon="book" kicker="Blog pattern">
+  <CTACard title="Release post template" href="/releases/v0.1.19" label="Read notes" icon="book" kicker="Blog pattern">
     CTA cards work for related posts, migration paths, and follow-up reading.
   </CTACard>
-  <CTACard title="Gateway checklist" href="/gateway/configuration" label="Open checklist" icon="terminal" kicker="Ops pattern">
+  <CTACard title="Flow checklist" href="/concepts/flows" label="Open checklist" icon="terminal" kicker="Ops pattern">
     Keep action cards denser than product marketing cards.
   </CTACard>
 </CTAGroup>
@@ -316,33 +314,33 @@ Use a CTA when a long-form article has one obvious next action. Keep it specific
 
 <Steps>
   <Step title="Install Demiurge">
-    Run the installer and verify Node is available.
+    Open the downloaded app and drag it to Applications.
 
     \`\`\`sh
-    curl -fsSL https://taiwansi.org/demiurge/install.sh | bash
+    claude --version
     \`\`\`
 
-    Continue with the next command only after the installer exits cleanly.
+    Continue with the next step only after the version prints cleanly.
   </Step>
-  <Step title="Run onboarding">
-    Pair a channel and choose a model provider.
+  <Step title="Sign in">
+    Sign in with Google and pick the project folder.
   </Step>
-  <Step title="Verify the Gateway">
-    Confirm the Gateway responds before adding more channels.
+  <Step title="Verify the agents">
+    Confirm each agent answers before adding more CLIs.
   </Step>
 </Steps>
 
 ## Tabs
 
 <Tabs>
-  <Tab title="macOS / Linux">
+  <Tab title="Claude Code">
     \`\`\`sh
-    demiurge onboard
+    claude --version
     \`\`\`
   </Tab>
-  <Tab title="Windows">
-    \`\`\`powershell
-    demiurge.exe onboard
+  <Tab title="Codex">
+    \`\`\`sh
+    codex --version
     \`\`\`
   </Tab>
 </Tabs>
@@ -377,20 +375,20 @@ Use a CTA when a long-form article has one obvious next action. Keep it specific
 
 ## Parameters
 
-<ParamField path="channels.telegram.groupPolicy" type="string" required>
-Controls whether Telegram groups use allowlists, denylists, or open access.
+<ParamField path="agents.cli" type="string" required>
+Chooses which CLI an agent runs on, such as Claude Code or Codex.
 </ParamField>
 
-<ParamField path="channels.telegram.requireMention" type="boolean" default="true">
-Controls whether group messages need to mention the agent before a reply is considered.
+<ParamField path="agents.needsYou" type="boolean" default="true">
+Controls whether an agent asks you before it applies a change.
 </ParamField>
 
-<ParamField path="channels.telegram.accounts" type="record">
-Defines multiple Telegram account profiles for the same Gateway.
+<ParamField path="agents.profiles" type="record">
+Defines multiple profiles for the same agent.
 </ParamField>
 
 <Property name="session.status" type="enum" default="idle">
-Property blocks share the parameter renderer for config, response, and schema details.
+Property blocks share the parameter renderer for setting, response, and schema details.
 </Property>
 
 <ResponseField name="ok" type="boolean" required>
@@ -402,9 +400,9 @@ Response fields use the same dense reference layout.
 <Mermaid>
 sequenceDiagram
   participant User
-  participant Gateway
-  User->>Gateway: demiurge status
-  Gateway-->>User: healthy
+  participant Agent
+  User->>Agent: start the flow
+  Agent-->>User: stage done
 </Mermaid>
 
 \`\`\`mermaid
@@ -434,7 +432,7 @@ flowchart LR
 
 | Surface | Purpose | Status |
 | --- | --- | --- |
-| R2 Pages | Static object deploy | Healthy |
-| Docs Live Smoke | Production route probe | Healthy |
-| Pages | Worker router validation | Manual deploy |
+| Main Agent | Routes the request | Ready |
+| Project Agent | Plans the flow | Ready |
+| Flow | Runs stage by stage | Needs you |
 `;
