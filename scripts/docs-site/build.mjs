@@ -853,7 +853,7 @@ function firstPage(tab) {
 }
 
 function localeUrlForSlug(locale, slug) {
-  return pageByKey.has(pageKey(locale, slug)) ? pageUrl(pageByKey.get(pageKey(locale, slug))) : publicPath(locale === "en" ? "/" : `/${locale}/`);
+  return pageByKey.has(pageKey(locale, slug)) ? pageUrl(pageByKey.get(pageKey(locale, slug))) : publicPath(locale === "en" ? "/" : `/${locale}`);
 }
 
 function internalPageUrl(page) {

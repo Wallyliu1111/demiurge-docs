@@ -26,7 +26,7 @@ test("language switch to an untranslated page lands on the zh-TW home", (t) => {
   assert.equal(built.status, 0, built.stderr);
   const site = path.join(f.root, "dist/docs-site");
   const read = (route) => fs.readFileSync(path.join(site, route, "index.html"), "utf8");
-  assert.equal(localeLinks(read("only-english"))["繁體中文"], "/zh-TW/");
+  assert.equal(localeLinks(read("only-english"))["繁體中文"], "/zh-TW");
   assert.equal(localeLinks(read("both"))["繁體中文"], "/zh-TW/both");
   assert.ok(fs.existsSync(path.join(site, "zh-TW/index.html")));
 });
