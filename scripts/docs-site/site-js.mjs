@@ -53,13 +53,12 @@ function readCommunityInvite(){try{const raw=localStorage.getItem(communityInvit
 function syncCommunityInvite(){
 const card=document.querySelector(".community-invite");if(!card)return;
 const state=readCommunityInvite(),narrow=mobileNavQuery.matches;
-const floatingBlocked=!narrow&&(communityFooterVisible||document.querySelector(".docs-chat.open"));
+const floatingBlocked=!narrow&&communityFooterVisible;
 const baseHide=state===null||state.dismissedAtMs!==undefined||floatingBlocked;
 const ownedFocus=card.contains(document.activeElement);card.hidden=Boolean(baseHide);
 const rect=baseHide?null:card.getBoundingClientRect(),sidebar=document.querySelector(".sidebar")?.getBoundingClientRect();
 const overlapsSidebar=rect&&!narrow&&sidebar&&sidebar.left<rect.right&&sidebar.right>rect.left;
-const launcherHeight=document.querySelector(".docs-chat-launcher")?.getBoundingClientRect().height||0;
-const floatingTop=rect?rect.top-launcherHeight-12:0;
+const floatingTop=rect?rect.top-12:0;
 const room=rect?(narrow?innerHeight-rect.height:overlapsSidebar?floatingTop-sidebar.top-12:floatingTop-(document.querySelector(".site-header")?.getBoundingClientRect().bottom||0)):0;
 // Keep two touch-sized navigation rows below fixed controls, including in the RTL rail.
 const reservesNavigation=narrow||overlapsSidebar;
@@ -83,9 +82,6 @@ const rect=toc.getBoundingClientRect();let bottom=innerHeight,endSpace=parseFloa
 const overlapsRail=control=>rect.left<control.right&&rect.right>control.left;
 const card=document.querySelector(".community-invite");
 if(isUsableFocusTarget(card)){const control=card.getBoundingClientRect();if(overlapsRail(control))bottom=Math.min(bottom,control.top-12)}
-// Keep the rail full-height beside the small launcher, with room to scroll its last link clear.
-const launcher=document.querySelector(".docs-chat-launcher");
-if(isUsableFocusTarget(launcher)){const control=launcher.getBoundingClientRect();if(overlapsRail(control)&&control.top<bottom)endSpace=Math.max(endSpace,bottom-control.top+12)}
 toc.style.setProperty("--toc-available-height",Math.max(0,bottom-rect.top)+"px");
 toc.style.setProperty("--toc-scroll-end-space",Math.min(endSpace,Math.max(0,bottom-rect.top))+"px");
 revealTocFocus();syncTocFade();
@@ -119,16 +115,7 @@ const next=items[items.indexOf(document.activeElement)+(e.shiftKey?-1:1)];if(nex
 // CSS can blur responsive controls before the media-change callback runs.
 // Retain actual widget focus, but never reclaim focus after an unrelated action.
 let navigationFocusOwned=false;
-// Immediate sidebar reveals prevent pending toggle scrolls from cancelling focus placement.
-function revealSidebarFocus(){
-const target=document.activeElement;
-if(mobileNavQuery.matches||!target?.closest(".sidebar")||!isUsableFocusTarget(target))return;
-const launcher=document.querySelector(".docs-chat-launcher");
-if(!isUsableFocusTarget(launcher))return;
-const focusRect=target.getBoundingClientRect(),launcherRect=launcher.getBoundingClientRect();
-if(focusRect.left<launcherRect.right&&focusRect.right>launcherRect.left&&focusRect.top<launcherRect.bottom&&focusRect.bottom>launcherRect.top)target.scrollIntoView({behavior:"instant",block:"center",inline:"nearest"});
-}
-document.addEventListener("focusin",e=>{if(!e.target?.closest?.("[data-language-picker]"))closeLanguage();navigationFocusOwned=Boolean(e.target?.closest?.(".sidebar,.community-invite,[data-nav-toggle]"));if(e.target?.closest?.(".sidebar"))requestAnimationFrame(revealSidebarFocus);if(e.target?.closest?.(".toc"))requestAnimationFrame(revealTocFocus)});
+document.addEventListener("focusin",e=>{if(!e.target?.closest?.("[data-language-picker]"))closeLanguage();navigationFocusOwned=Boolean(e.target?.closest?.(".sidebar,.community-invite,[data-nav-toggle]"));if(e.target?.closest?.(".toc"))requestAnimationFrame(revealTocFocus)});
 document.addEventListener("pointerdown",e=>{if(!e.target?.closest?.(".sidebar,.community-invite,[data-nav-toggle]"))navigationFocusOwned=false});
 // Keep keyboard order aligned with the compact header's language, search, menu row.
 function syncHeaderSearchPosition(){
