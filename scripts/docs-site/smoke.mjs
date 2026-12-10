@@ -12,7 +12,7 @@ import { editSourceUrlForPage } from "./edit-source.mjs";
 import { parseFrontmatter } from "../../lib/docs-markdown.mjs";
 
 const root = process.cwd();
-const site = path.join(root, "dist", "docs-site");
+const site = process.env.DOCS_SMOKE_SITE ? path.resolve(process.env.DOCS_SMOKE_SITE) : path.join(root, "dist", "docs-site");
 const docsDir = path.join(root, "docs");
 const origin = (process.env.DOCS_SITE_CANONICAL_ORIGIN
   ?? (process.env.DOCS_SITE_CNAME ? `https://${process.env.DOCS_SITE_CNAME}` : "https://docs.taiwansi.org")).replace(/\/$/, "");
@@ -97,10 +97,8 @@ for (const rel of pages) {
     if (pathname.length > 1 && pathname.endsWith("/") && pathname !== `${basePath}/`) fail(`${rel}: internal link ${href} ends with a slash`);
   }
 
-  // Internal links in the article body resolve to a built file. The sidebar quick links
-  // point at the planned pages, which arrive with the real content.
-  const article = html.match(/<main class="article"[\s\S]*?<\/main>/)?.[0] ?? "";
-  for (const href of hrefs(article, (node) => node.attribs.href?.startsWith("/") && !node.attribs.href.startsWith("//"))) {
+  // Every internal link on the page (header, sidebar, footer, main) resolves to a built file. Anchors are not checked.
+  for (const href of hrefs(html, (node) => node.attribs.href?.startsWith("/") && !node.attribs.href.startsWith("//"))) {
     let pathname = decodeURIComponent(href.split(/[?#]/)[0]);
     if (basePath && pathname.startsWith(basePath)) pathname = pathname.slice(basePath.length) || "/";
     const target = path.join(site, pathname);
