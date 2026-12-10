@@ -104,7 +104,7 @@ for (const [name, engine] of [["Chromium", chromium], ["WebKit", webkit]]) {
       res.end(fs.readFileSync(file));
     });
     await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-    t.after(() => new Promise(resolve => server.close(resolve)));
+    t.after(() => new Promise(resolve => { server.closeAllConnections(); server.close(resolve); }));
     const browser = await engine.launch({ headless: true });
     t.after(() => browser.close());
     const page = await browser.newPage();

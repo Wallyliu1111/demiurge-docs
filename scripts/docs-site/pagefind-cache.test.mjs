@@ -60,7 +60,7 @@ test("Pagefind search uses the current build after immutable entry and worker as
     res.end(fs.readFileSync(resolved));
   });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-  t.after(() => new Promise(resolve => server.close(resolve)));
+  t.after(() => new Promise(resolve => { server.closeAllConnections(); server.close(resolve); }));
   const browser = await chromium.launch({ headless: true });
   t.after(() => browser.close());
   const base = `http://127.0.0.1:${server.address().port}`;
