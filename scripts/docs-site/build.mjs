@@ -302,9 +302,10 @@ function layout({ page, nav, activeTab, html, toc, prev, next }) {
   const home = page.slug === "index";
   const lang = page.locale;
   const dir = rtlLocales.has(page.locale) ? "rtl" : "ltr";
-  const title = page.slug === "index" ? `${config.name} Docs` : `${page.title} - ${config.name}`;
+  const docsLabel = chromeStringsForLocale(page.locale).docs;
+  const title = page.slug === "index" ? `${config.name} ${docsLabel}` : `${page.title} - ${config.name}`;
   const description = page.summary || config.description || "";
-  const ogTitle = page.slug === "index" ? `${config.name} Docs` : `${page.title} · ${config.name}`;
+  const ogTitle = page.slug === "index" ? `${config.name} ${docsLabel}` : `${page.title} · ${config.name}`;
   const canonicalUrl = canonicalOrigin ? `${canonicalOrigin}${pageRoute(page)}` : "";
   const ogImageUrl = canonicalOrigin ? `${canonicalOrigin}${ogImagePath}` : publicPath(ogImagePath);
   return `<!doctype html>
@@ -357,13 +358,13 @@ ${pageSearchMetadata(page, nav)}
 <div class="doc"${page.hidden ? ' data-pagefind-ignore' : ' data-pagefind-body'}>${html}</div>
 
 ${page.hidden ? "" : pageFeedback(page)}
-${pager(prev, next)}
+${pager(prev, next, page.locale)}
 </main>
 </div>
 </div>
 ${communityInvite(page.locale)}
-${siteFooter()}
-${searchModal()}
+${siteFooter(page.locale)}
+${searchModal(page.locale)}
 <script type="module" src="${assetUrl("/assets/docs-site.js")}"></script>
 </body>
 </html>`;
@@ -375,38 +376,40 @@ function assetUrl(file) {
 
 function siteHeader(page) {
   const controls = homeStringsForLocale(page.locale).controls;
-  const network = [["Website", websiteUrl], ["GitHub", githubUrl]];
+  const strings = chromeStringsForLocale(page.locale);
+  const network = [[strings.website, websiteUrl], ["GitHub", githubUrl]];
   return `<header class="site-header">
 <div class="header-row">
-<div class="header-left"><a class="brand" href="${pageUrl(allPageByKey.get(pageKey(page.locale, "index")) ?? page)}"${previewLinkAttrs(allPageByKey.get(pageKey(page.locale, "index")) ?? page, "Demiurge Docs")}><img src="${publicPath("/assets/logo.png")}" alt=""><span class="brand-name">Demiurge</span><span class="brand-tag">Docs</span></a></div>
+<div class="header-left"><a class="brand" href="${pageUrl(allPageByKey.get(pageKey(page.locale, "index")) ?? page)}"${previewLinkAttrs(allPageByKey.get(pageKey(page.locale, "index")) ?? page, `Demiurge ${strings.docs}`)}><img src="${publicPath("/assets/logo.png")}" alt=""><span class="brand-name">Demiurge</span><span class="brand-tag">${escapeHtml(strings.docs)}</span></a></div>
 <button class="search-button" type="button" data-search-open aria-label="${escapeAttr(controls[0])}">${icon("search")}<span class="search-label">${escapeHtml(controls[0])}</span><span class="search-shortcut" aria-hidden="true">${icon("command")}<span>K</span></span></button>
 <div class="header-actions">
-<nav class="network-nav" aria-label="Demiurge sites">${network.map(([label, href]) => `<a href="${href}">${label}</a>`).join("")}</nav>
-<nav class="header-links" aria-label="Community and preferences"><div class="header-social-group" role="group" aria-label="Social links">${socialIconLinks()}</div><div class="header-preferences-group" role="group" aria-label="Preferences">${languagePicker(page)}<button class="theme-toggle" type="button" data-theme-toggle aria-label="${escapeAttr(controls[1])}"><span class="theme-toggle-icon theme-toggle-icon-dark">${icon("moon")}</span><span class="theme-toggle-icon theme-toggle-icon-light">${icon("sun")}</span></button></div><button class="nav-toggle" type="button" data-nav-toggle aria-label="${escapeAttr(controls[2])}" aria-expanded="false"><span></span><span></span><span></span></button></nav>
+<nav class="network-nav" aria-label="${escapeAttr(strings.siteLinksLabel)}">${network.map(([label, href]) => `<a href="${href}">${label}</a>`).join("")}</nav>
+<nav class="header-links" aria-label="${escapeAttr(strings.headerLinksLabel)}"><div class="header-social-group" role="group" aria-label="${escapeAttr(strings.socialLinksLabel)}">${socialIconLinks()}</div><div class="header-preferences-group" role="group" aria-label="${escapeAttr(strings.preferencesLabel)}">${languagePicker(page)}<button class="theme-toggle" type="button" data-theme-toggle aria-label="${escapeAttr(controls[1])}"><span class="theme-toggle-icon theme-toggle-icon-dark">${icon("moon")}</span><span class="theme-toggle-icon theme-toggle-icon-light">${icon("sun")}</span></button></div><button class="nav-toggle" type="button" data-nav-toggle aria-label="${escapeAttr(controls[2])}" aria-expanded="false"><span></span><span></span><span></span></button></nav>
 </div>
 </div>
 </header>`;
 }
 
-function siteFooter() {
-  const home = { locale: "en", slug: "index", title: "Docs" };
+function siteFooter(locale) {
+  const strings = chromeStringsForLocale(locale);
+  const home = allPageByKey.get(pageKey(locale, "index")) ?? { locale: "en", slug: "index", title: "Docs" };
   const socials = [
     ["GitHub", githubUrl, "github"],
     ["Discord", discordUrl, "discord"],
   ];
   const groups = [
-    ["Product", [["Website", websiteUrl], ["Docs", pageUrl(home), home]]],
-    ["Resources", [["Releases", `${githubUrl}/releases`], ["Privacy", `${websiteUrl}privacy`], ["Terms", `${websiteUrl}terms`]]],
-    ["Project", [["GitHub", githubUrl], ["Discord", discordUrl]]],
+    [strings.footerProduct, [[strings.website, websiteUrl], [strings.docs, pageUrl(home), home]]],
+    [strings.footerResources, [[strings.footerReleases, `${githubUrl}/releases`], [strings.footerPrivacy, `${websiteUrl}privacy`], [strings.footerTerms, `${websiteUrl}terms`]]],
+    [strings.footerProject, [["GitHub", githubUrl], ["Discord", discordUrl]]],
   ];
   return `<footer class="site-footer">
 <div class="site-footer-inner">
 <section class="site-footer-brand" aria-label="Demiurge">
 <a class="site-footer-logo" href="${websiteUrl}">Demiurge</a>
-<p class="site-footer-note">Different AIs. One project. One team.</p>
+<p class="site-footer-note">${escapeHtml(homeStringsForLocale(locale).tagline[0])}</p>
 <nav class="site-footer-socials" aria-label="Community">${socials.map(([label, href, iconName]) => `<a href="${escapeAttr(href)}" aria-label="${escapeAttr(label)}" title="${escapeAttr(label)}" target="_blank" rel="noopener${iconName === "discord" ? " nofollow" : ""}">${icon(iconName)}</a>`).join("")}</nav>
 </section>
-${groups.map(([title, links]) => `<nav class="site-footer-links" aria-label="${title}"><h2>${title}</h2>${links.map(([label, href, target]) => `<a href="${escapeAttr(href)}"${target ? previewLinkAttrs(target, label) : ""}>${label}</a>`).join("")}</nav>`).join("")}
+${groups.map(([title, links]) => `<nav class="site-footer-links" aria-label="${escapeAttr(title)}"><h2>${escapeHtml(title)}</h2>${links.map(([label, href, target]) => `<a href="${escapeAttr(href)}"${target ? previewLinkAttrs(target, label) : ""}>${escapeHtml(label)}</a>`).join("")}</nav>`).join("")}
 </div>
 <div class="site-footer-legal"><p>© 2026 Demiurge</p></div>
 </footer>`;
@@ -415,7 +418,7 @@ ${groups.map(([title, links]) => `<nav class="site-footer-links" aria-label="${t
 function sidebar(page, nav, activeTab) {
   const copy = homeStringsForLocale(page.locale);
   return `<aside class="sidebar">
-<div class="sidebar-head"><a class="brand sidebar-brand" href="${pageUrl(allPageByKey.get(pageKey(page.locale, "index")) ?? page)}" aria-label="Demiurge Docs"><img src="${publicPath("/assets/logo.png")}" alt=""><span class="brand-name">Demiurge</span><span class="brand-tag">Docs</span></a><button class="sidebar-close" type="button" data-nav-close aria-label="${escapeAttr(copy.controls[3])}">${icon("x")}</button></div>
+<div class="sidebar-head"><a class="brand sidebar-brand" href="${pageUrl(allPageByKey.get(pageKey(page.locale, "index")) ?? page)}" aria-label="Demiurge ${escapeAttr(chromeStringsForLocale(page.locale).docs)}"><img src="${publicPath("/assets/logo.png")}" alt=""><span class="brand-name">Demiurge</span><span class="brand-tag">${escapeHtml(chromeStringsForLocale(page.locale).docs)}</span></a><button class="sidebar-close" type="button" data-nav-close aria-label="${escapeAttr(copy.controls[3])}">${icon("x")}</button></div>
 ${rewriteInternalUrls(docsQuickNav(page.slug, icon, page.locale), page.locale)}
 <nav class="docs-sections" aria-label="${escapeAttr(copy.navigation[6])}" data-back-label="${escapeAttr(copy.controls[4])}" data-sections-label="${escapeAttr(copy.navigation[6])}">${nav.map((tab) => {
     const current = tab.title === activeTab;
@@ -459,7 +462,7 @@ function languagePicker(page) {
     const active = locale.code === page.locale;
     return `<a class="language-option${active ? " active" : ""}" role="option" aria-selected="${active ? "true" : "false"}" href="${escapeAttr(localeUrlForSlug(locale.code, page.slug))}" data-locale-option><span class="locale-flag" aria-hidden="true">${escapeHtml(localeFlag(locale.code))}</span><span class="language-name">${escapeHtml(localeDisplayName(locale.code))}</span><span class="language-check" aria-hidden="true">${icon("check")}</span></a>`;
   }).join("");
-  return `<div class="language-picker" data-language-picker><button class="language-trigger" type="button" data-language-trigger aria-label="${escapeAttr(`Language: ${currentLabel}`)}" aria-haspopup="listbox" aria-controls="language-menu" aria-expanded="false"><span class="locale-flag" aria-hidden="true">${escapeHtml(currentFlag)}</span><span class="language-current">${escapeHtml(currentLabel)}</span><span class="language-chevron" aria-hidden="true">${icon("chevron-down")}</span></button><div id="language-menu" class="language-menu" role="listbox" aria-label="Language">${options}</div></div>`;
+  return `<div class="language-picker" data-language-picker><button class="language-trigger" type="button" data-language-trigger aria-label="${escapeAttr(`${chromeStringsForLocale(page.locale).languageLabel}${page.locale === "zh-TW" ? "：" : ": "}${currentLabel}`)}" aria-haspopup="listbox" aria-controls="language-menu" aria-expanded="false"><span class="locale-flag" aria-hidden="true">${escapeHtml(currentFlag)}</span><span class="language-current">${escapeHtml(currentLabel)}</span><span class="language-chevron" aria-hidden="true">${icon("chevron-down")}</span></button><div id="language-menu" class="language-menu" role="listbox" aria-label="${escapeAttr(chromeStringsForLocale(page.locale).languageLabel)}">${options}</div></div>`;
 }
 
 function localeFlag(code) {
@@ -520,8 +523,9 @@ function pageTools(page) {
   const canonicalUrl = `${docsOrigin()}${pageRoute(page)}`;
   const markdownUrl = publicPath(pageMarkdownRoute(page));
   const markdownCanonicalUrl = `${docsOrigin()}${pageMarkdownRoute(page)}`;
-  const markdownPrompt = `Read from ${markdownCanonicalUrl} so I can ask questions about it.`;
-  return `<div class="page-tools" data-page-tools data-page-url="${escapeAttr(canonicalUrl)}" data-page-markdown-url="${escapeAttr(markdownUrl)}"><div class="page-actions"><button type="button" class="page-actions-primary" data-copy-page data-copy-control data-copy-label="Copy page" aria-label="Copy page" title="Copy page as Markdown">${copyControlContent("Copy page", true)}</button><details class="page-actions-more"><summary aria-label="Open page actions"><span class="page-actions-chevron">${icon("chevron-down")}</span></summary><div class="page-actions-menu">${pageActionLink("View as Markdown", "View this page as plain text", markdownUrl, "markdown")}${pageActionLink("Open in ChatGPT", "Ask questions about this page", assistantUrl("https://chatgpt.com/", "hints=search", markdownPrompt), "openai")}${pageActionLink("Open in Claude", "Ask questions about this page", assistantUrl("https://claude.ai/new", "", markdownPrompt), "anthropic")}</div></details></div></div>`;
+  const strings = chromeStringsForLocale(page.locale);
+  const markdownPrompt = strings.assistantPrompt.replace("{url}", markdownCanonicalUrl);
+  return `<div class="page-tools" data-page-tools data-page-url="${escapeAttr(canonicalUrl)}" data-page-markdown-url="${escapeAttr(markdownUrl)}"><div class="page-actions"><button type="button" class="page-actions-primary" data-copy-page data-copy-control data-copy-label="${escapeAttr(strings.copyPage)}" aria-label="${escapeAttr(strings.copyPage)}" title="${escapeAttr(strings.copyPageTitle)}">${copyControlContent(strings.copyPage, true)}</button><details class="page-actions-more"><summary aria-label="${escapeAttr(strings.pageActions)}"><span class="page-actions-chevron">${icon("chevron-down")}</span></summary><div class="page-actions-menu">${pageActionLink(strings.viewMarkdown, strings.viewMarkdownDescription, markdownUrl, "markdown")}${pageActionLink(strings.openChatgpt, strings.askDescription, assistantUrl("https://chatgpt.com/", "hints=search", markdownPrompt), "openai")}${pageActionLink(strings.openClaude, strings.askDescription, assistantUrl("https://claude.ai/new", "", markdownPrompt), "anthropic")}</div></details></div></div>`;
 }
 
 function pageActionLink(title, description, href, iconName) {
@@ -661,17 +665,19 @@ function tocHtml(items, locale) {
   return `<details class="toc" aria-label="${escapeAttr(label)}" open><summary><span class="toc-label">${tocIcon}${escapeHtml(label)}</span><span class="toc-current" data-toc-current></span></summary><h2>${tocIcon}${escapeHtml(label)}</h2><nav>${items.map((item) => `<a class="toc-l${item.level}" href="#${escapeAttr(item.id)}">${escapeHtml(item.title)}</a>`).join("")}</nav></details>`;
 }
 
-function pager(prev, next) {
+function pager(prev, next, locale) {
   if (!prev && !next) return "";
-  return `<nav class="page-nav" aria-label="Page navigation">${prev ? `<a class="prev" href="${pageUrl(prev)}"${previewLinkAttrs(prev, `Previous: ${prev.title}`)}><small>${icon("arrow-right")}Previous</small><strong>${escapeHtml(prev.title)}</strong></a>` : ""}${next ? `<a class="next" href="${pageUrl(next)}"${previewLinkAttrs(next, `Next: ${next.title}`)}><small>Next${icon("arrow-right")}</small><strong>${escapeHtml(next.title)}</strong></a>` : ""}</nav>`;
+  const strings = chromeStringsForLocale(locale);
+  return `<nav class="page-nav" aria-label="${escapeAttr(strings.pagerLabel)}">${prev ? `<a class="prev" href="${pageUrl(prev)}"${previewLinkAttrs(prev, `${strings.previous}: ${prev.title}`)}><small>${icon("arrow-right")}${escapeHtml(strings.previous)}</small><strong>${escapeHtml(prev.title)}</strong></a>` : ""}${next ? `<a class="next" href="${pageUrl(next)}"${previewLinkAttrs(next, `${strings.next}: ${next.title}`)}><small>${escapeHtml(strings.next)}${icon("arrow-right")}</small><strong>${escapeHtml(next.title)}</strong></a>` : ""}</nav>`;
 }
 
 function pageFeedback(page) {
   const editUrl = editSourceUrlForPage({ ...page, rel: page.dir ? `${page.dir}/${page.rel}` : page.rel });
-  const editLink = editUrl ? `<a href="${escapeAttr(editUrl)}">Edit source</a>` : "";
+  const strings = chromeStringsForLocale(page.locale);
+  const editLink = editUrl ? `<a href="${escapeAttr(editUrl)}">${escapeHtml(strings.editSource)}</a>` : "";
   const pagePath = pageRoute(page);
   const canonicalUrl = `${docsOrigin()}${pagePath}`;
-  return `<section class="page-feedback" aria-label="Page feedback" data-feedback-path="${escapeAttr(pagePath)}" data-feedback-url="${escapeAttr(canonicalUrl)}" data-feedback-repo="${escapeAttr(feedbackIssueRepository)}"><div class="page-feedback-prompt"><span>Was this useful?</span><button class="oc-action oc-action-ghost" type="button" data-feedback-value="yes" aria-pressed="false">Yes</button><button class="oc-action oc-action-ghost" type="button" data-feedback-value="no" aria-pressed="false">No</button><output data-feedback-result></output></div><nav class="page-feedback-links" aria-label="Page source and issue">${editLink}<a href="${escapeAttr(raiseIssueUrl(page))}">Raise issue</a></nav><div class="page-feedback-composer" data-feedback-composer hidden><textarea data-feedback-detail rows="3" placeholder="What were you looking for?" aria-label="What was missing?"></textarea><button class="oc-action oc-action-secondary page-feedback-submit" data-feedback-issue-link type="button">${icon("github")}<span>Open issue</span></button></div></section>`;
+  return `<section class="page-feedback" aria-label="${escapeAttr(strings.feedbackLabel)}" data-feedback-thanks="${escapeAttr(strings.thanks)}" data-feedback-path="${escapeAttr(pagePath)}" data-feedback-url="${escapeAttr(canonicalUrl)}" data-feedback-repo="${escapeAttr(feedbackIssueRepository)}"><div class="page-feedback-prompt"><span>${escapeHtml(strings.feedbackQuestion)}</span><button class="oc-action oc-action-ghost" type="button" data-feedback-value="yes" aria-pressed="false">${escapeHtml(strings.yes)}</button><button class="oc-action oc-action-ghost" type="button" data-feedback-value="no" aria-pressed="false">${escapeHtml(strings.no)}</button><output data-feedback-result></output></div><nav class="page-feedback-links" aria-label="${escapeAttr(strings.feedbackLinksLabel)}">${editLink}<a href="${escapeAttr(raiseIssueUrl(page))}">${escapeHtml(strings.raiseIssue)}</a></nav><div class="page-feedback-composer" data-feedback-composer hidden><textarea data-feedback-detail rows="3" placeholder="${escapeAttr(strings.feedbackPlaceholder)}" aria-label="${escapeAttr(strings.feedbackDetailLabel)}"></textarea><button class="oc-action oc-action-secondary page-feedback-submit" data-feedback-issue-link type="button">${icon("github")}<span>${escapeHtml(strings.openIssue)}</span></button></div></section>`;
 }
 
 function raiseIssueUrl(page) {
@@ -680,14 +686,11 @@ function raiseIssueUrl(page) {
   return `https://github.com/${feedbackIssueRepository}/issues/new?title=${title}&body=${body}`;
 }
 
-function searchModal() {
-  const suggestions = [
-    { label: "Install Demiurge", query: "install" },
-    { label: "Sign in and your license", query: "license" },
-    { label: "Flows and Auto-Swarm", query: "flows" },
-    { label: "Agent CLIs", query: "CLI" },
-  ];
-  return `<div class="search-modal"><div class="search-panel" role="dialog" aria-modal="true" aria-label="Search documentation"><div class="search-head">${icon("search")}<input data-search-input placeholder="Search documentation…" aria-label="Search documentation" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="docs-search-results"><button class="search-clear" type="button" data-search-clear aria-label="Clear search" title="Clear search" hidden>${icon("x")}</button><button class="search-close" type="button" data-search-close aria-label="Close search" title="Close search (Escape)"><span class="search-close-key">Esc</span><span class="search-close-label">Cancel</span></button></div><div class="search-hints"><p id="docs-search-suggestions-label">Suggested searches</p><div class="search-suggestions" id="docs-search-suggestions" role="listbox" aria-labelledby="docs-search-suggestions-label">${suggestions.map(({ label, query }, index) => `<button type="button" role="option" tabindex="-1" aria-selected="false" id="docs-search-suggestion-${index}" data-search-suggestion="${escapeAttr(query)}">${icon("search")}<span>${escapeHtml(label)}</span>${icon("corner-down-left")}</button>`).join("")}</div></div><div class="search-results" id="docs-search-results" data-search-results role="listbox" aria-label="Search results"></div></div></div>`;
+function searchModal(locale) {
+  const strings = chromeStringsForLocale(locale);
+  const label = homeStringsForLocale(locale).controls[0];
+  const suggestions = strings.suggestions;
+  return `<div class="search-modal"><div class="search-panel" role="dialog" aria-modal="true" aria-label="${escapeAttr(label)}"><div class="search-head">${icon("search")}<input data-search-input placeholder="${escapeAttr(strings.searchPlaceholder)}" aria-label="${escapeAttr(label)}" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="docs-search-results"><button class="search-clear" type="button" data-search-clear aria-label="${escapeAttr(strings.clearSearch)}" title="${escapeAttr(strings.clearSearch)}" hidden>${icon("x")}</button><button class="search-close" type="button" data-search-close aria-label="${escapeAttr(strings.closeSearch)}" title="${escapeAttr(strings.closeSearchTitle)}"><span class="search-close-key">Esc</span><span class="search-close-label">${escapeHtml(strings.cancel)}</span></button></div><div class="search-hints"><p id="docs-search-suggestions-label">${escapeHtml(strings.suggestedSearches)}</p><div class="search-suggestions" id="docs-search-suggestions" role="listbox" aria-labelledby="docs-search-suggestions-label">${suggestions.map((suggestion, index) => `<button type="button" role="option" tabindex="-1" aria-selected="false" id="docs-search-suggestion-${index}" data-search-suggestion="${escapeAttr(suggestion)}">${icon("search")}<span>${escapeHtml(suggestion)}</span>${icon("corner-down-left")}</button>`).join("")}</div></div><div class="search-results" id="docs-search-results" data-search-results role="listbox" aria-label="${escapeAttr(strings.searchResults)}"></div></div></div>`;
 }
 
 function writeLlmsIndex() {
