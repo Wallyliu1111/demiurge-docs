@@ -1,0 +1,11 @@
+{
+  "name": "demiurge-docs",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    "directory": "./dist/docs-site",
+    "html_handling": "drop-trailing-slash"
+  },
+  "routes": [
+    { "pattern": "docs.taiwansi.org", "custom_domain": true }
+  ]
+}

@@ -813,6 +813,7 @@ function writeStaticAssets() {
   fs.writeFileSync(path.join(assetsDir, peleAssetName), peleRuntime, "utf8");
   fs.copyFileSync(path.join(path.dirname(peleEntry), "..", "LICENSE"), path.join(assetsDir, "pele-LICENSE.txt"));
   fs.writeFileSync(path.join(outDir, ".nojekyll"), "", "utf8");
+  fs.writeFileSync(path.join(outDir, ".assetsignore"), "__elements\n__elements/\n__elements.md\n", "utf8");
   if (process.env.DOCS_SITE_CNAME) {
     fs.writeFileSync(path.join(outDir, "CNAME"), `${process.env.DOCS_SITE_CNAME}\n`, "utf8");
   }

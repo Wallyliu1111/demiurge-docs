@@ -46,6 +46,13 @@ for (const name of ["pagefind-ui.js", "pagefind-ui.css", "pagefind-component-ui.
   if (fs.existsSync(path.join(site, pagefindAssetDir, name))) fail(`unused pagefind UI file shipped: ${name}`);
 }
 
+// Cloudflare Workers assets: the __elements fixture page must not be deployed.
+const assetsIgnore = fs.existsSync(path.join(site, ".assetsignore")) ? read(".assetsignore").split("\n").map((line) => line.trim()) : [];
+for (const entry of ["__elements", "__elements/"]) if (!assetsIgnore.includes(entry)) fail(`.assetsignore must list ${entry}`);
+// The deploy config serves slashless routes from folder/index.html.
+const wrangler = JSON.parse(fs.readFileSync(path.join(root, "wrangler.jsonc"), "utf8"));
+if (wrangler.assets?.html_handling !== "drop-trailing-slash") fail("wrangler.jsonc: assets.html_handling must be drop-trailing-slash");
+
 const og = fs.readFileSync(path.join(site, "assets/og-card.png"));
 if (og.readUInt32BE(16) !== 1200 || og.readUInt32BE(20) !== 630) fail("og-card.png must be 1200x630");
 
@@ -80,6 +87,12 @@ for (const rel of pages) {
   const external = new Set(hrefs(html, (node) => /^https?:/.test(node.attribs.href ?? "")).map((href) => new URL(href).hostname));
   for (const host of external) {
     if (!["taiwansi.org", "github.com", "discord.gg", "docs.taiwansi.org", "chatgpt.com", "claude.ai", "antigravity.google", "docs.anthropic.com"].includes(host)) fail(`${rel}: unexpected external host ${host}`);
+  }
+
+  // Routes are slashless: no internal link may end in "/" except the root.
+  for (const href of hrefs(html, (node) => node.attribs.href?.startsWith("/") && !node.attribs.href.startsWith("//"))) {
+    const pathname = href.split(/[?#]/)[0];
+    if (pathname.length > 1 && pathname.endsWith("/") && pathname !== `${basePath}/`) fail(`${rel}: internal link ${href} ends with a slash`);
   }
 
   // Internal links in the article body resolve to a built file. The sidebar quick links
