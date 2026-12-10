@@ -87,7 +87,7 @@ for (const base of ["", "/manual"]) {
     assert.ok(chinese.includes(`href="${base}/zh-TW/target#part">Translated</a>`) || chinese.includes(`href="${base}/target#part">Translated</a>`));
     assert.ok(chinese.includes(`href="${base}/fallback">Fallback</a>`));
     assert.ok(chinese.includes(`href="${base}/fallback">Explicit fallback</a>`));
-    assert.ok(html("/fallback").includes(`href="${base}/zh-TW/" data-locale-option`), "picker falls back to locale home");
+    assert.ok(html("/fallback").includes(`href="${base}/zh-TW" data-locale-option`), "picker falls back to locale home");
     assert.ok(chinese.includes(`hreflang="en" href="${origin}/target"`));
     assert.match(html("/__elements"), /noindex,nofollow/);
 
