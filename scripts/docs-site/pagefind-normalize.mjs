@@ -19,3 +19,8 @@ if (entry.languages && typeof entry.languages === "object" && !Array.isArray(ent
 }
 
 fs.writeFileSync(entryPath, JSON.stringify(entry), "utf8");
+
+// The site loads only pagefind.js. Drop the prebuilt UI bundles: unused, and they carry third-party contributor emails.
+for (const name of ["pagefind-ui.js", "pagefind-ui.css", "pagefind-component-ui.js", "pagefind-component-ui.css", "pagefind-modular-ui.js", "pagefind-modular-ui.css"]) {
+  fs.rmSync(path.join(root, "dist", "docs-site", pagefindAssetDir, name), { force: true });
+}

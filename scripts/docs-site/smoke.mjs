@@ -41,6 +41,10 @@ const required = [
 ];
 if (!shellOnly) required.push(`${pagefindAssetDir}/pagefind.js`);
 for (const rel of required) if (!fs.existsSync(path.join(site, rel))) fail(`missing ${rel}`);
+// The site loads only pagefind.js; the bundled UI files are unused and carry third-party contributor emails.
+for (const name of ["pagefind-ui.js", "pagefind-ui.css", "pagefind-component-ui.js", "pagefind-component-ui.css", "pagefind-modular-ui.js", "pagefind-modular-ui.css"]) {
+  if (fs.existsSync(path.join(site, pagefindAssetDir, name))) fail(`unused pagefind UI file shipped: ${name}`);
+}
 
 const og = fs.readFileSync(path.join(site, "assets/og-card.png"));
 if (og.readUInt32BE(16) !== 1200 || og.readUInt32BE(20) !== 630) fail("og-card.png must be 1200x630");
